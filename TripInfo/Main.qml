@@ -11,7 +11,6 @@ Window {
     visible: true
     title: map.center + " zoom " + map.zoomLevel.toFixed(3)
            + " min " + map.minimumZoomLevel + " max " + map.maximumZoomLevel
-
     Plugin {
         id: mapPlugin
         name: "osm"
@@ -57,6 +56,7 @@ Window {
             target: null
             onTranslationChanged: (delta) => map.pan(-delta.x, -delta.y)
         }
+
         Shortcut {
             enabled: map.zoomLevel < map.maximumZoomLevel
             sequence: StandardKey.ZoomIn
@@ -68,4 +68,41 @@ Window {
             onActivated: map.zoomLevel = Math.round(map.zoomLevel - 1)
         }
     }
+
+    Rectangle {
+            id: layerPanel
+            width: 140
+            height: 140
+            radius: 8
+            color: "#CCFFFFFF"
+            border.color: "gray"
+
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.margins: 10
+
+            Column {
+                anchors.fill: parent
+                anchors.margins: 10
+                spacing: 8
+
+                Label {
+                    text: "Layers"
+                    font.bold: true
+                }
+
+                Switch {
+                    id: roadWorkSwitch
+                    text: "Road work"
+                    onCheckedChanged: {
+                        roadWork.showRoadWorks(checked)
+                    }
+                }
+
+                Switch {
+                    id: weatherSwitch
+                    text: "Weather"
+                }
+            }
+        }
 }
