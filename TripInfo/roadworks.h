@@ -1,7 +1,7 @@
 #include <QObject>
 #include <QDebug>
 
-class RoadWork : public QObject
+class RoadWorks : public QObject
 {
     Q_OBJECT
 
@@ -10,7 +10,7 @@ class RoadWork : public QObject
                        NOTIFY visibleChanged)
 
 public:
-    explicit RoadWork(QObject *parent = nullptr);
+    explicit RoadWorks(QObject *parent = nullptr);
 
     Q_INVOKABLE void showRoadWorks(bool show);
     Q_INVOKABLE bool createRoadWorkMap();
