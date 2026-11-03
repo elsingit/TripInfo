@@ -1,18 +1,21 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include "roadwork.h"
 
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
 
     QQmlApplicationEngine engine;
-    QObject::connect(
-        &engine,
-        &QQmlApplicationEngine::objectCreationFailed,
-        &app,
-        []() { QCoreApplication::exit(-1); },
-        Qt::QueuedConnection);
+
+    RoadWork roadWork;
+
+    engine.rootContext()->setContextProperty(
+        "roadWork",
+        &roadWork);
+
     engine.loadFromModule("TripInfo", "Main");
 
-    return QGuiApplication::exec();
+    return app.exec();
 }
