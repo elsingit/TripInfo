@@ -95,7 +95,7 @@ Window {
                     id: roadWorkSwitch
                     text: "Road work"
                     onCheckedChanged: {
-                        roadWork.showRoadWorks(checked)
+                        roadWorks.showRoadWorks(checked)
                     }
                 }
 

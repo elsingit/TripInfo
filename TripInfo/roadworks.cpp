@@ -1,11 +1,11 @@
-#include "roadwork.h"
+#include "roadworks.h"
 
-RoadWork::RoadWork(QObject *parent)
+RoadWorks::RoadWorks(QObject *parent)
     : QObject(parent)
 {
 }
 
-void RoadWork::showRoadWorks(bool show)
+void RoadWorks::showRoadWorks(bool show)
 {
     if (!roadWorkLayerCreated)
     {
@@ -26,12 +26,12 @@ void RoadWork::showRoadWorks(bool show)
     qDebug() << "Roadworks visible:" << roadWorksVisible;
 }
 
-bool RoadWork::visible() const
+bool RoadWorks::visible() const
 {
     return roadWorksVisible;
 }
 
-bool RoadWork::createRoadWorkMap()
+bool RoadWorks::createRoadWorkMap()
 {
     return true;
 }

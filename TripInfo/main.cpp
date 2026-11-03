@@ -1,7 +1,7 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
-#include "roadwork.h"
+#include "roadworks.h"
 
 int main(int argc, char *argv[])
 {
@@ -9,11 +9,11 @@ int main(int argc, char *argv[])
 
     QQmlApplicationEngine engine;
 
-    RoadWork roadWork;
+    RoadWorks roadWorks;
 
     engine.rootContext()->setContextProperty(
-        "roadWork",
-        &roadWork);
+        "roadWorks",
+        &roadWorks);
 
     engine.loadFromModule("TripInfo", "Main");
 
