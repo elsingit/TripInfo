@@ -22,6 +22,7 @@ qt_add_qml_module(appTripInfo
     QML_FILES
         Main.qml
         SOURCES roadworks.h roadworks.cpp
+        SOURCES fetchroadworks.h fetchroadworks.cpp
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.

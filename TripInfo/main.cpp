@@ -2,6 +2,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include "roadworks.h"
+#include "fetchroadworks.h"
 
 int main(int argc, char *argv[])
 {
