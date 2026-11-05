@@ -15,6 +15,8 @@ public:
     weatherwarnings(QObject *parent = nullptr);
 
 private:
+    void applyResult(); //ADD PARAMETERS
+    //WeatherAPI here
 
 };
 
