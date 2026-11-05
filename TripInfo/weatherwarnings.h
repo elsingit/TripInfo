@@ -2,11 +2,20 @@
 #define WEATHERWARNINGS_H
 
 #include <QObject>
+#include <QDateTime>
+#include <QStringList>
+#include <QTimer>
+#include <QXmlStreamReader>
 
-class weatherwarnings
+class weatherwarnings : public QObject
 {
+    Q_OBJECT
+
 public:
-    weatherwarnings();
+    weatherwarnings(QObject *parent = nullptr);
+
+private:
+
 };
 
 #endif // WEATHERWARNINGS_H

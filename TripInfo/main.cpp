@@ -2,6 +2,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include "roadworks.h"
+#include "weatherwarnings.h"
 
 int main(int argc, char *argv[])
 {
@@ -10,10 +11,14 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
 
     RoadWorks roadWorks;
+    weatherwarnings weatherWarnings;
 
     engine.rootContext()->setContextProperty(
         "roadWorks",
         &roadWorks);
+    engine.rootContext()->setContextProperty(
+        "weatherWarnings",
+        &weatherWarnings);
 
     engine.loadFromModule("TripInfo", "Main");
 
