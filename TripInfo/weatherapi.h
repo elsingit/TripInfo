@@ -32,17 +32,17 @@ public:
     void fetch();
 
     //for parsing and filtering raw feed bytes
-    WeatherResult parse() const;  //ADD PARAMETERS
+    WeatherResult parse() const;
 
-    void setFilters() {} //ADD PARAMETERS
-    QStringList areaFilters() const; // ADD PARAMETERS
+    void setFilters(const QStringList &filters) { filterList = filters; }
+    QStringList areaFilters() const;
 
 signals:
-    void warningsFetched(); //ADD PARAMETERS
-    void fetchFailure(); //ADD PARAMETERS
+    void warningsFetched(const WeatherResult &result);
+    void fetchFailure(const QString &message);
 
 private:
-    void parseAlert() const; //ADD PARAMETERS
+    void parseAlert(QXmlStreamReader &xml, WeatherResult &result) const;
 
     QNetworkAccessManager netam; //HTTP requests
     QStringList filterList;
