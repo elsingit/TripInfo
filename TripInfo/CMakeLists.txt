@@ -4,7 +4,7 @@ project(TripInfo VERSION 0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Quick)
+find_package(Qt6 REQUIRED COMPONENTS Quick Location Network)
 
 qt_standard_project_setup(REQUIRES 6.10)
 
@@ -23,6 +23,9 @@ qt_add_qml_module(appTripInfo
         Main.qml
         SOURCES roadworks.h roadworks.cpp
         SOURCES roadWorkAPI.h roadWorkAPI.cpp
+        SOURCES weatherwarnings.h weatherwarnings.cpp
+        SOURCES weatherapi.h weatherapi.cpp
+        SOURCES
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
@@ -38,6 +41,8 @@ set_target_properties(appTripInfo PROPERTIES
 
 target_link_libraries(appTripInfo
     PRIVATE Qt6::Quick
+    PRIVATE Qt6::Location
+    PRIVATE Qt6::Network
 )
 
 install(TARGETS appTripInfo
