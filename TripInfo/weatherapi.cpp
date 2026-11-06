@@ -23,7 +23,20 @@ WeatherAPI::WeatherAPI(QObject *parent) : QObject(parent),
 }
 
 //fetches feed, calls parse, filters it
-void WeatherAPI::fetch() {}
+void WeatherAPI::fetch() {
+    QNetworkRequest req(feedUrl);
+    req.setTransferTimeout(timeoutMs);
+
+    QNetworkReply *reply = netam.get(req);
+    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+        reply->deleteLater();
+        if (reply->error() != QNetworkReply::NoError) {
+            emit fetchFailure(reply->errorString());
+            return;
+        }
+        emit warningsFetched(parse(reply->readAll()));
+    });
+}
 
 //handles every alert found in the XML document
 WeatherResult WeatherAPI::parse(const QByteArray &data) const
