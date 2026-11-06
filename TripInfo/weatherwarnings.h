@@ -46,10 +46,18 @@ struct weatherwarning
 class weatherwarnings : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(bool visible
+                   READ visible
+                       NOTIFY visibleChanged)
 
 public:
     weatherwarnings(QObject *parent = nullptr);
     Q_INVOKABLE void refresh(); //Q_INVOKABLE makes this callable from QML
+    Q_INVOKABLE void showWeatherWarnings(bool show);
+    bool visible() const;
+
+signals:
+    void visibleChanged();
 
 private:
     void applyResult(const WeatherResult &result);
@@ -62,6 +70,8 @@ private:
 
     QDateTime lastUpdated;
     QString error;
+
+    bool weatherWarningsVisible = true;
 };
 
 #endif // WEATHERWARNINGS_H

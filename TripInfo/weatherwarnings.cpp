@@ -30,6 +30,22 @@ void weatherwarnings::refresh()
     w_api->fetch();
 }
 
+void weatherwarnings::showWeatherWarnings(bool show)
+{
+    if (weatherWarningsVisible == show)
+        return;
+
+    weatherWarningsVisible = show;
+    emit visibleChanged();
+
+    qDebug() << "Weather warnings visible:" << weatherWarningsVisible;
+}
+
+bool weatherwarnings::visible() const
+{
+    return weatherWarningsVisible;
+}
+
 //replaces stored warnings with the newly parsed set of warnings
 void weatherwarnings::applyResult(const WeatherResult &result) {
     warnings.clear();
