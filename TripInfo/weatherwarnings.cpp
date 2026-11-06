@@ -8,7 +8,6 @@ namespace {
 constexpr int pollIntervalMs = 15 * 60 * 1000;
 }
 
-
 //constructor
 weatherwarnings::weatherwarnings(QObject *parent)
     : QObject(parent)
@@ -31,6 +30,7 @@ void weatherwarnings::refresh()
     w_api->fetch();
 }
 
+//replaces stored warnings with the newly parsed set of warnings
 void weatherwarnings::applyResult(const WeatherResult &result) {
     warnings.clear();
     for (const weatherwarning &w : result.warnings)

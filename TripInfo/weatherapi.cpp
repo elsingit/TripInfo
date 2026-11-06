@@ -3,7 +3,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QUrl>
-#include <memory>
+
 
 //holds feed URL, request timeout
 namespace {
