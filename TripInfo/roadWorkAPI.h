@@ -1,5 +1,5 @@
-#ifndef FETCHROADWORKS_H
-#define FETCHROADWORKS_H
+#ifndef ROADWORKAPI_H
+#define ROADWORKAPI_H
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QJsonDocument>
@@ -35,4 +35,4 @@ public:
     QVector<RoadWork> roadworks();
 };
 
-#endif // FETCHROADWORKS_H
+#endif // ROADWORKAPI_H
