@@ -3,9 +3,9 @@
 fetchRoadWorks::fetchRoadWorks() {
 }
 
-QVector<fetchRoadWorks::RoadWork> fetchRoadWorks::roadworks()
+QVector<fetchRoadWorks::roadWork> fetchRoadWorks::roadworks()
 {
-    QVector<fetchRoadWorks::RoadWork> roadworks = {};
+    QVector<fetchRoadWorks::roadWork> roadworks = {};
 
     QNetworkAccessManager* manager = new QNetworkAccessManager();
     QNetworkRequest request;
@@ -15,6 +15,7 @@ QVector<fetchRoadWorks::RoadWork> fetchRoadWorks::roadworks()
 
     QNetworkReply *reply = manager->get(request);
 
+    // API call
     QEventLoop loop;
     QObject::connect(reply, &QNetworkReply::finished,
                      &loop, &QEventLoop::quit);
@@ -26,7 +27,31 @@ QVector<fetchRoadWorks::RoadWork> fetchRoadWorks::roadworks()
         return roadworks;
     }
 
+    // Received data
     QByteArray data = reply->readAll();
 
+    // Parse data
+    QJsonParseError error;
+    QJsonDocument doc =
+        QJsonDocument::fromJson(data, &error);
+
+    if (error.error != QJsonParseError::NoError)
+    {
+        qDebug() << error.errorString();
+        return roadworks;
+    }
+
+    QJsonObject root = doc.object();
+    QJsonArray features = root["features"].toArray();
+
+    for (auto feature : features) {
+        roadWork item;
+        QJsonObject properties =
+            feature.toObject()["properties"].toObject();
+
+        item.id = properties["situationId"].toString();
+
+        roadworks.append(item);
+    }
     return roadworks;
 }

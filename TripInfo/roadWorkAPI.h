@@ -16,7 +16,7 @@ public:
     // Url for API call
     QString url = "https://tie.digitraffic.fi/api/traffic-message/v2/roadworks";
 
-    struct RoadWork {
+    struct roadWork {
         QString id;
         QVector<double> coordinates;
         QString title;
@@ -32,7 +32,8 @@ public:
     };
 
     // Get all the roadworks
-    QVector<RoadWork> roadworks();
+    QVector<roadWork> roadworks();
+
 };
 
 #endif // ROADWORKAPI_H
