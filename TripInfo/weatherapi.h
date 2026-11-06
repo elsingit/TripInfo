@@ -12,7 +12,7 @@
 
 struct WeatherResult
 {
-    QList<weatherwarnings> warnings; //relevant warnings found in the feed
+    QList<weatherwarning> warnings; //relevant warnings found in the feed
     QStringList removedIds; //deals with canceled or updated warnings
     QString error;
 
@@ -32,17 +32,20 @@ public:
     void fetch();
 
     //for parsing and filtering raw feed bytes
-    WeatherResult parse() const;  //ADD PARAMETERS
+    WeatherResult parse(const QByteArray &data) const;
 
-    void setFilters() {} //ADD PARAMETERS
-    QStringList areaFilters() const; // ADD PARAMETERS
+    void setFilters(const QStringList &filters) { filterList = filters; }
 
 signals:
-    void warningsFetched(); //ADD PARAMETERS
-    void fetchFailure(); //ADD PARAMETERS
+    void warningsFetched(const WeatherResult &result);
+    void fetchFailure(const QString &message);
 
 private:
-    void parseAlert() const; //ADD PARAMETERS
+    QStringList parseFeedLinks(const QByteArray &data) const;
+    void fetchAlerts(const QStringList &links);
+    void parseAlert(QXmlStreamReader &xml, WeatherResult &result) const;
+    //isRelevant checks if alert is relevant for Tampere
+    bool isRelevant(const weatherwarning &w) const;
 
     QNetworkAccessManager netam; //HTTP requests
     QStringList filterList;
