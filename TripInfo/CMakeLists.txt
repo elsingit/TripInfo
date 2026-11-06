@@ -22,6 +22,7 @@ qt_add_qml_module(appTripInfo
     QML_FILES
         Main.qml
         SOURCES roadworks.h roadworks.cpp
+        SOURCES roadWorkAPI.h roadWorkAPI.cpp
         SOURCES weatherwarnings.h weatherwarnings.cpp
         SOURCES weatherapi.h weatherapi.cpp
         SOURCES

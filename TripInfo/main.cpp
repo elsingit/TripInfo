@@ -2,6 +2,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include "roadworks.h"
+#include "roadWorkAPI.h"
 #include "weatherwarnings.h"
 
 int main(int argc, char *argv[])

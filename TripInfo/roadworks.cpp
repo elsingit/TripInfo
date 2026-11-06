@@ -33,5 +33,13 @@ bool RoadWorks::visible() const
 
 bool RoadWorks::createRoadWorkMap()
 {
+    fetchRoadWorks api;
+
+    auto roadworks = api.roadworks();
+
+    for (const auto& rw : roadworks)
+    {
+        qDebug() << rw.id;
+    }
     return true;
 }
