@@ -71,7 +71,7 @@ Window {
 
     Rectangle {
             id: layerPanel
-            width: 140
+            width: 160
             height: 140
             radius: 8
             color: "#CCFFFFFF"
@@ -87,13 +87,14 @@ Window {
                 spacing: 8
 
                 Label {
-                    text: "Layers"
+                    text: "Näytä kartalla"
                     font.bold: true
                 }
 
                 Switch {
                     id: roadWorkSwitch
-                    text: "Road work"
+                    text: "Tietyöt"
+                    checked: true
                     onCheckedChanged: {
                         roadWorks.showRoadWorks(checked)
                     }
@@ -101,8 +102,39 @@ Window {
 
                 Switch {
                     id: weatherSwitch
-                    text: "Weather"
+                    text: "Säävaroitukset"
+                    checked: true
+                    onCheckedChanged: {
+                        weatherWarnings.showWeatherWarnings(checked)
+                    }
                 }
             }
         }
+
+    Rectangle {
+        id: weatherPanel
+
+        width: 200
+        height: 100
+        radius: 8
+        color: "#CCFFFFFF"
+        border.color: "gray"
+
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.margins: 10
+
+        visible: weatherWarnings.visible
+
+        Column {
+            anchors.fill: parent
+            anchors.margins: 10
+            spacing: 8
+
+            Label {
+                text: "Säävaroitukset"
+                font.bold: true
+            }
+        }
+    }
 }
