@@ -55,9 +55,6 @@ private:
     void applyResult(const WeatherResult &result);
     bool removeExpired();
     void setError(const QString &e);
-    void save() const;
-    void load();
-    QString storagePath() const;
 
     WeatherAPI *w_api = nullptr;
     QTimer timer;

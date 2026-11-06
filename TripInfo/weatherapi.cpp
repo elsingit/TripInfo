@@ -1,14 +1,15 @@
 #include "weatherapi.h"
 
-#include <QDebug>
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QUrl>
+#include <memory>
 
-//holds feed URL and poll interval (currently 5 min)
+//holds feed URL, request timeout
 namespace {
     const QUrl feedUrl("https://alerts.fmi.fi/cap/feed/atom_fi-FI.xml");
-    constexpr int timeoutMs = 5 * 60 * 1000;
+    //how long to wait for a HTTP request
+    constexpr int timeoutMs = 15 * 1000;
 
     QDateTime readDate(QXmlStreamReader &xml)
     {
@@ -52,6 +53,11 @@ WeatherResult WeatherAPI::parse(const QByteArray &data) const
 
     if (xml.hasError())
         result.error = "XML parse error: " + xml.errorString();
+
+    //remove cancelled or replaced warnings
+    result.warnings.removeIf([&](const weatherwarning &w) {
+        return result.removedIds.contains(w.id);
+    });
 
     return result;
 }

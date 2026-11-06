@@ -35,13 +35,14 @@ public:
     WeatherResult parse(const QByteArray &data) const;
 
     void setFilters(const QStringList &filters) { filterList = filters; }
-    QStringList areaFilters() const;
 
 signals:
     void warningsFetched(const WeatherResult &result);
     void fetchFailure(const QString &message);
 
 private:
+    QStringList parseFeedLinks(const QByteArray &data) const;
+    void fetchAlerts(const QStringList &links);
     void parseAlert(QXmlStreamReader &xml, WeatherResult &result) const;
     //isRelevant checks if alert is relevant for Tampere
     bool isRelevant(const weatherwarning &w) const;
