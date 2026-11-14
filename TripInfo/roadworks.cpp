@@ -1,4 +1,5 @@
 #include "roadworks.h"
+#include "roadWorkAPI.h"
 
 RoadWorks::RoadWorks(QObject *parent)
     : QObject(parent)
@@ -44,8 +45,10 @@ bool RoadWorks::createRoadWorkMap()
     if (testi.directionDesc != "") {
         qDebug() << testi.directionDesc;
     }
-    /*qDebug() << testi.alertCLocation;
-    qDebug() << testi.alertCLocationSecond;*/
+    qDebug() << testi.alertCLocation;
+    if (testi.alertCLocationSecond != "") {
+        qDebug() << testi.alertCLocationSecond;
+    }
     if (!testi.names.isEmpty()) {
         for (auto name : testi.names) {
             qDebug() << name;

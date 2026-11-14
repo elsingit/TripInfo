@@ -62,7 +62,7 @@ QVector<fetchRoadWorks::roadWork> fetchRoadWorks::roadworks()
         QJsonObject locationDetails = announcement["locationDetails"].toObject();
         QJsonObject roadAddressLocation = locationDetails["roadAddressLocation"].toObject();
 
-        /*QJsonObject primaryPoint = roadAddressLocation["primaryPoint"].toObject();
+        QJsonObject primaryPoint = roadAddressLocation["primaryPoint"].toObject();
         QJsonObject secondaryPoint = roadAddressLocation["secondaryPoint"].toObject();
         if (primaryPoint["municipality"].toString() != "Tampere") {
             if (secondaryPoint["municipality"].toString() != "Tampere") {
@@ -84,7 +84,7 @@ QVector<fetchRoadWorks::roadWork> fetchRoadWorks::roadworks()
                 QJsonObject alertCLocationSecond = secondaryPoint["alertClocation"].toObject();
                 item.alertCLocationSecond = alertCLocationSecond["name"].toString();
             }
-        }*/
+        }
 
         // Get roadwork id
         item.id = properties["situationId"].toString();

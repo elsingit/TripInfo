@@ -1,6 +1,5 @@
 #include <QObject>
 #include <QDebug>
-#include "roadWorkAPI.h"
 
 class RoadWorks : public QObject
 {

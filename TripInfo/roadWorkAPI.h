@@ -24,6 +24,7 @@ public:
         // Direction description, if exists
         QString directionDesc = "";
         QString alertCLocation;
+        // Second location, if both are in Tampere
         QString alertCLocationSecond;
         QVector<QString> names;
         // Weekdays, if told
