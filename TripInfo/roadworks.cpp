@@ -37,9 +37,35 @@ bool RoadWorks::createRoadWorkMap()
 
     auto roadworks = api.roadworks();
 
-    for (const auto& rw : roadworks)
-    {
-        qDebug() << rw.id;
+    auto testi = roadworks[0];
+    qDebug() << testi.id;
+    qDebug() << testi.title;
+    qDebug() << testi.desc;
+    if (testi.directionDesc != "") {
+        qDebug() << testi.directionDesc;
     }
+    /*qDebug() << testi.alertCLocation;
+    qDebug() << testi.alertCLocationSecond;*/
+    if (!testi.names.isEmpty()) {
+        for (auto name : testi.names) {
+            qDebug() << name;
+        }
+    }
+    if (!testi.weekday.isEmpty()) {
+        for (auto day : testi.weekday) {
+            qDebug() << day;
+        }
+    }
+    for (auto start : testi.startTime) {
+        qDebug() << start;
+    }
+    for (auto end : testi.endTime) {
+        qDebug() << end;
+    }
+    for (QString desc : testi.workDesc) {
+        qDebug() << desc;
+    }
+
+
     return true;
 }

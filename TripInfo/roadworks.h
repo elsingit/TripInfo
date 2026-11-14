@@ -23,5 +23,5 @@ signals:
 
 private:
     bool roadWorkLayerCreated = false;
-    bool roadWorksVisible = false;
+    bool roadWorksVisible = true;
 };

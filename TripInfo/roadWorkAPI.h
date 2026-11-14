@@ -21,14 +21,16 @@ public:
         QVector<double> coordinates;
         QString title;
         QString desc;
-        QString roadAccessLocation;
-        QString direction;
+        // Direction description, if exists
+        QString directionDesc = "";
         QString alertCLocation;
+        QString alertCLocationSecond;
         QVector<QString> names;
-        QString weekday = "";
-        QDateTime startTime;
-        QDateTime endTime;
-        QString workDesc;
+        // Weekdays, if told
+        QVector<QString> weekday;
+        QVector<QString> startTime;
+        QVector<QString> endTime;
+        QVector<QString> workDesc;
     };
 
     // Get all the roadworks
