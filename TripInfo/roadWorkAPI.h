@@ -6,6 +6,7 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QEventLoop>
+#include <QGeoCoordinate>
 
 // Fetch data from API
 class fetchRoadWorks
@@ -18,7 +19,7 @@ public:
 
     struct roadWork {
         QString id;
-        QVector<double> coordinates;
+        QVector<QGeoCoordinate> coordinates;
         QString title;
         QString desc;
         // Direction description, if exists

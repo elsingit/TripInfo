@@ -39,6 +39,10 @@ bool RoadWorks::createRoadWorkMap()
     auto roadworks = api.roadworks();
 
     auto testi = roadworks[0];
+    qDebug() << "First:"
+             << testi.coordinates.first();
+    qDebug() << "Last:"
+             << testi.coordinates.last();
     qDebug() << testi.id;
     qDebug() << testi.title;
     qDebug() << testi.desc;

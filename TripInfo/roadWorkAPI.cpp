@@ -86,6 +86,25 @@ QVector<fetchRoadWorks::roadWork> fetchRoadWorks::roadworks()
             }
         }
 
+        //Get coordinates, lat, lon
+        QJsonObject geometry = featureObject["geometry"].toObject();
+        QJsonArray coords = geometry["coordinates"].toArray();
+        for (const auto& line : coords)
+        {
+            QJsonArray lineArray = line.toArray();
+
+            for (const auto& point : lineArray)
+            {
+                QJsonArray pointArray = point.toArray();
+
+                double lon = pointArray[0].toDouble();
+                double lat = pointArray[1].toDouble();
+
+                item.coordinates.append(
+                    QGeoCoordinate(lat, lon));
+            }
+        }
+
         // Get roadwork id
         item.id = properties["situationId"].toString();
 
