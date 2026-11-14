@@ -1,34 +1,11 @@
 #include "roadWorkAPI.h"
 
-fetchRoadWorks::fetchRoadWorks() {
+roadWorksAPI::roadWorksAPI() {
 }
 
-QVector<fetchRoadWorks::roadWork> fetchRoadWorks::roadworks()
+QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
 {
-    QVector<fetchRoadWorks::roadWork> roadworks = {};
-
-    QNetworkAccessManager* manager = new QNetworkAccessManager();
-    QNetworkRequest request;
-    request.setUrl(QUrl(url));
-    // Digitraffic-user header
-    request.setRawHeader("Digitraffic-User", "TripInfo");
-
-    QNetworkReply *reply = manager->get(request);
-
-    QEventLoop loop;
-    QObject::connect(reply, &QNetworkReply::finished,
-                     &loop, &QEventLoop::quit);
-    loop.exec();
-
-    // Handle error, don't add roadworks if one arises
-    if (reply->error() != QNetworkReply::NoError)
-    {
-        qDebug() << reply->errorString();
-        return roadworks;
-    }
-
-    // Received data
-    QByteArray data = reply->readAll();
+    QVector<roadWorksAPI::roadWork> roadworks = {};
 
     // Parse data
     QJsonParseError error;
@@ -81,7 +58,7 @@ QVector<fetchRoadWorks::roadWork> fetchRoadWorks::roadworks()
 
             // Also get the second point if both are in Tampere
             if (secondaryPoint["municipality"].toString() == "Tampere") {
-                QJsonObject alertCLocationSecond = secondaryPoint["alertClocation"].toObject();
+                QJsonObject alertCLocationSecond = secondaryPoint["alertCLocation"].toObject();
                 item.alertCLocationSecond = alertCLocationSecond["name"].toString();
             }
         }
@@ -170,4 +147,33 @@ QVector<fetchRoadWorks::roadWork> fetchRoadWorks::roadworks()
         roadworks.append(item);
     }
     return roadworks;
+}
+
+QByteArray roadWorksAPI::GetRoadWorks()
+{
+    QNetworkAccessManager* manager = new QNetworkAccessManager();
+    QNetworkRequest request;
+    request.setUrl(QUrl(url));
+    // Digitraffic-user header
+    request.setRawHeader("Digitraffic-User", "TripInfo");
+
+    QNetworkReply *reply = manager->get(request);
+
+    QEventLoop loop;
+    QObject::connect(reply, &QNetworkReply::finished,
+                     &loop, &QEventLoop::quit);
+    loop.exec();
+
+    // Handle error, don't add roadworks if one arises
+    if (reply->error() != QNetworkReply::NoError)
+    {
+        qDebug() << reply->errorString();
+        QByteArray error;
+        return error;
+    }
+
+    // Received data
+    QByteArray data = reply->readAll();
+
+    return data;
 }

@@ -34,11 +34,12 @@ bool RoadWorks::visible() const
 
 bool RoadWorks::createRoadWorkMap()
 {
-    fetchRoadWorks api;
+    roadWorksAPI api;
 
-    auto roadworks = api.roadworks();
+    auto rawData = api.GetRoadWorks();
+    auto roadWorks = api.parseRoadWorks(rawData);
 
-    auto testi = roadworks[0];
+    auto testi = roadWorks[0];
     qDebug() << "First:"
              << testi.coordinates.first();
     qDebug() << "Last:"

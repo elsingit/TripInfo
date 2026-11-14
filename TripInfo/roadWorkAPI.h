@@ -9,10 +9,11 @@
 #include <QGeoCoordinate>
 
 // Fetch data from API
-class fetchRoadWorks
+class roadWorksAPI : public QObject
 {
+    Q_OBJECT
 public:
-    fetchRoadWorks();
+    roadWorksAPI();
 
     // Url for API call
     QString url = "https://tie.digitraffic.fi/api/traffic-message/v2/roadworks";
@@ -36,7 +37,10 @@ public:
     };
 
     // Get all the roadworks
-    QVector<roadWork> roadworks();
+    QByteArray GetRoadWorks();
+
+    // Parse and filter roadworks
+    QVector<roadWork> parseRoadWorks(QByteArray &data);
 
 };
 
