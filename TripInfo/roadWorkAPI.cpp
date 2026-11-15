@@ -108,12 +108,18 @@ QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
         }
         QJsonObject roadWorkPhase = roadWorkPhases[0].toObject();
 
-        // Get weekday(s) if exists
+        // Get weekday(s) if exists, translate to Finnish
+        QMap<QString, QString> weekdayTranslations {{"Monday", "maanantai"}, {"Tuesday", "tiistai"},
+                                                   {"Wednesday", "keskiviikko"}, {"Thursday", "torstai"},
+                                                   {"Friday", "perjantai"}, {"Saturday", "lauantai"}, {"Sunday", "sunnuntai"}};
+
         QJsonArray workingHours = roadWorkPhase["workingHours"].toArray();
 
         for (auto time : workingHours) {
             QJsonObject timeObject = time.toObject();
-            item.weekday.append(timeObject["weekday"].toString());
+            QString weekday = timeObject["weekday"].toString();
+            QString weekdayFinnish = weekdayTranslations[weekday];
+            item.weekday.append(weekdayFinnish);
         }
 
         // Get start and end times and change to local time
