@@ -22,3 +22,15 @@ This version history covers the design document. The document was first worked o
 | | 2.2 | | |
 
 The self-evaluation describes further how the project workload was distributed.
+
+**Table 2: Main development responsibilities of the team members**
+
+| Author | Files implemented |
+|---|---|
+| Salla Valio and Meri Välimäki | CMakeLists |
+| Salla Valio and Meri Välimäki | main.cpp |
+| Salla Valio and Meri Välimäki | Main.qml |
+| Anni Laurila | RoadWorks |
+| Anni Laurila | RoadWorkAPI |
+| Elsi Häkkinen | WeatherWarnings |
+| Elsi Häkkinen | WeatherWarningAPI |
