@@ -18,6 +18,8 @@ public:
     // Url for API call
     QString url = "https://tie.digitraffic.fi/api/traffic-message/v2/roadworks";
 
+    QString dataUpdatedTime;
+
     struct roadWork {
         QString id;
         QVector<QGeoCoordinate> coordinates;
@@ -41,6 +43,8 @@ public:
 
     // Parse and filter roadworks
     QVector<roadWork> parseRoadWorks(QByteArray &data);
+
+    QString GetUpdateTime();
 
 };
 

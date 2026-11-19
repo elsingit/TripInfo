@@ -39,6 +39,7 @@ bool RoadWorks::createRoadWorkMap()
     auto rawData = api.GetRoadWorks();
     auto roadWorks = api.parseRoadWorks(rawData);
 
+    qDebug() << "Päivitetty: " << api.GetUpdateTime();
     auto testi = roadWorks[0];
     qDebug() << "First:"
              << testi.coordinates.first();

@@ -19,6 +19,11 @@ QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
     }
 
     QJsonObject root = doc.object();
+    dataUpdatedTime = QDateTime::fromString(
+                root["dataUpdatedTime"].toString(),
+                Qt::ISODate)
+                .toLocalTime()
+                .toString("dd.MM.yyyy HH:mm");
     QJsonArray features = root["features"].toArray();
 
     // Going through all the roadworks
@@ -182,4 +187,9 @@ QByteArray roadWorksAPI::GetRoadWorks()
     QByteArray data = reply->readAll();
 
     return data;
+}
+
+QString roadWorksAPI::GetUpdateTime()
+{
+    return dataUpdatedTime;
 }
