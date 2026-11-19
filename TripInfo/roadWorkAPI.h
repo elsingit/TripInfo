@@ -6,33 +6,41 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QEventLoop>
+#include <QGeoCoordinate>
 
 // Fetch data from API
-class fetchRoadWorks
+class roadWorksAPI : public QObject
 {
+    Q_OBJECT
 public:
-    fetchRoadWorks();
+    roadWorksAPI();
 
     // Url for API call
     QString url = "https://tie.digitraffic.fi/api/traffic-message/v2/roadworks";
 
     struct roadWork {
         QString id;
-        QVector<double> coordinates;
+        QVector<QGeoCoordinate> coordinates;
         QString title;
         QString desc;
-        QString roadAccessLocation;
-        QString direction;
+        // Direction description, if exists
+        QString directionDesc = "";
         QString alertCLocation;
+        // Second location, if both are in Tampere
+        QString alertCLocationSecond;
         QVector<QString> names;
-        QString weekday = "";
-        QDateTime startTime;
-        QDateTime endTime;
-        QString workDesc;
+        // Weekdays, if told
+        QVector<QString> weekday;
+        QVector<QString> startTime;
+        QVector<QString> endTime;
+        QVector<QString> workDesc;
     };
 
     // Get all the roadworks
-    QVector<roadWork> roadworks();
+    QByteArray GetRoadWorks();
+
+    // Parse and filter roadworks
+    QVector<roadWork> parseRoadWorks(QByteArray &data);
 
 };
 

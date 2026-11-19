@@ -1,4 +1,5 @@
 #include "roadworks.h"
+#include "roadWorkAPI.h"
 
 RoadWorks::RoadWorks(QObject *parent)
     : QObject(parent)
@@ -33,13 +34,46 @@ bool RoadWorks::visible() const
 
 bool RoadWorks::createRoadWorkMap()
 {
-    fetchRoadWorks api;
+    roadWorksAPI api;
 
-    auto roadworks = api.roadworks();
+    auto rawData = api.GetRoadWorks();
+    auto roadWorks = api.parseRoadWorks(rawData);
 
-    for (const auto& rw : roadworks)
-    {
-        qDebug() << rw.id;
+    auto testi = roadWorks[0];
+    qDebug() << "First:"
+             << testi.coordinates.first();
+    qDebug() << "Last:"
+             << testi.coordinates.last();
+    qDebug() << testi.id;
+    qDebug() << testi.title;
+    qDebug() << testi.desc;
+    if (testi.directionDesc != "") {
+        qDebug() << testi.directionDesc;
     }
+    qDebug() << testi.alertCLocation;
+    if (testi.alertCLocationSecond != "") {
+        qDebug() << testi.alertCLocationSecond;
+    }
+    if (!testi.names.isEmpty()) {
+        for (auto name : testi.names) {
+            qDebug() << name;
+        }
+    }
+    if (!testi.weekday.isEmpty()) {
+        for (auto day : testi.weekday) {
+            qDebug() << day;
+        }
+    }
+    for (auto start : testi.startTime) {
+        qDebug() << start;
+    }
+    for (auto end : testi.endTime) {
+        qDebug() << end;
+    }
+    for (QString desc : testi.workDesc) {
+        qDebug() << desc;
+    }
+
+
     return true;
 }

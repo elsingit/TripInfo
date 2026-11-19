@@ -1,34 +1,11 @@
 #include "roadWorkAPI.h"
 
-fetchRoadWorks::fetchRoadWorks() {
+roadWorksAPI::roadWorksAPI() {
 }
 
-QVector<fetchRoadWorks::roadWork> fetchRoadWorks::roadworks()
+QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
 {
-    QVector<fetchRoadWorks::roadWork> roadworks = {};
-
-    QNetworkAccessManager* manager = new QNetworkAccessManager();
-    QNetworkRequest request;
-    request.setUrl(QUrl(url));
-    // Digitraffic-user header
-    request.setRawHeader("Digitraffic-User", "TripInfo");
-
-    QNetworkReply *reply = manager->get(request);
-
-    // API call
-    QEventLoop loop;
-    QObject::connect(reply, &QNetworkReply::finished,
-                     &loop, &QEventLoop::quit);
-    loop.exec();
-
-    if (reply->error() != QNetworkReply::NoError)
-    {
-        qDebug() << reply->errorString();
-        return roadworks;
-    }
-
-    // Received data
-    QByteArray data = reply->readAll();
+    QVector<roadWorksAPI::roadWork> roadworks = {};
 
     // Parse data
     QJsonParseError error;
@@ -44,14 +21,165 @@ QVector<fetchRoadWorks::roadWork> fetchRoadWorks::roadworks()
     QJsonObject root = doc.object();
     QJsonArray features = root["features"].toArray();
 
+    // Going through all the roadworks
     for (auto feature : features) {
         roadWork item;
-        QJsonObject properties =
-            feature.toObject()["properties"].toObject();
 
+        // First go over locations to filter by municipality being Tampere
+        QJsonObject featureObject = feature.toObject();
+        QJsonObject properties = featureObject["properties"].toObject();
+
+        // There is usually only one announcement, we take the info from the first one
+        QJsonArray announcements = properties["announcements"].toArray();
+        if (announcements.isEmpty()) {
+            continue;
+        }
+        QJsonObject announcement = announcements[0].toObject();
+
+        QJsonObject locationDetails = announcement["locationDetails"].toObject();
+        QJsonObject roadAddressLocation = locationDetails["roadAddressLocation"].toObject();
+
+        QJsonObject primaryPoint = roadAddressLocation["primaryPoint"].toObject();
+        QJsonObject secondaryPoint = roadAddressLocation["secondaryPoint"].toObject();
+        if (primaryPoint["municipality"].toString() != "Tampere") {
+            if (secondaryPoint["municipality"].toString() != "Tampere") {
+                continue;
+            }
+            // Get the alertCLocation from the Tampere one
+            else {
+                QJsonObject alertCLocation = secondaryPoint["alertCLocation"].toObject();
+                item.alertCLocation = alertCLocation["name"].toString();
+            }
+        }
+        // Get the alertCLocation from the Tampere one
+        else {
+            QJsonObject alertCLocation = primaryPoint["alertCLocation"].toObject();
+            item.alertCLocation = alertCLocation["name"].toString();
+
+            // Also get the second point if both are in Tampere
+            if (secondaryPoint["municipality"].toString() == "Tampere") {
+                QJsonObject alertCLocationSecond = secondaryPoint["alertCLocation"].toObject();
+                item.alertCLocationSecond = alertCLocationSecond["name"].toString();
+            }
+        }
+
+        //Get coordinates, lat, lon
+        QJsonObject geometry = featureObject["geometry"].toObject();
+        QJsonArray coords = geometry["coordinates"].toArray();
+        for (const auto& line : coords)
+        {
+            QJsonArray lineArray = line.toArray();
+
+            for (const auto& point : lineArray)
+            {
+                QJsonArray pointArray = point.toArray();
+
+                double lon = pointArray[0].toDouble();
+                double lat = pointArray[1].toDouble();
+
+                item.coordinates.append(
+                    QGeoCoordinate(lat, lon));
+            }
+        }
+
+        // Get roadwork id
         item.id = properties["situationId"].toString();
+
+        // Get roadwork title
+        item.title = announcement["title"].toString();
+
+        // Get roadwork description
+        QJsonObject location = announcement["location"].toObject();
+        item.desc = location["description"].toString();
+
+        // Get direction description if exists
+        item.directionDesc = location["directionDescription"].toString();
+
+        // Get location details feature name
+        QJsonArray locationFeatures = announcement["features"].toArray();
+        for (auto feature : locationFeatures) {
+            item.names.append(feature.toObject()["name"].toString());
+        }
+
+        // Also taking only the first roadWorkPhase
+        QJsonArray roadWorkPhases = announcement["roadWorkPhases"].toArray();
+        if (roadWorkPhases.isEmpty()) {
+            continue;
+        }
+        QJsonObject roadWorkPhase = roadWorkPhases[0].toObject();
+
+        // Get weekday(s) if exists, translate to Finnish
+        QMap<QString, QString> weekdayTranslations {{"Monday", "maanantai"}, {"Tuesday", "tiistai"},
+                                                   {"Wednesday", "keskiviikko"}, {"Thursday", "torstai"},
+                                                   {"Friday", "perjantai"}, {"Saturday", "lauantai"}, {"Sunday", "sunnuntai"}};
+
+        QJsonArray workingHours = roadWorkPhase["workingHours"].toArray();
+
+        for (auto time : workingHours) {
+            QJsonObject timeObject = time.toObject();
+            QString weekday = timeObject["weekday"].toString();
+            QString weekdayFinnish = weekdayTranslations[weekday];
+            item.weekday.append(weekdayFinnish);
+        }
+
+        // Get start and end times and change to local time
+        QJsonObject timeAndDuration = roadWorkPhase["timeAndDuration"].toObject();
+
+        item.startTime.append(
+            QDateTime::fromString(
+                timeAndDuration["startTime"].toString(),
+                Qt::ISODate)
+                .toLocalTime()
+                .toString("dd.MM.yyyy HH:mm"));
+
+        item.endTime.append(
+            QDateTime::fromString(
+                timeAndDuration["endTime"].toString(),
+                Qt::ISODate)
+                .toLocalTime()
+                .toString("dd.MM.yyyy HH:mm"));;
+
+        // Get work description
+        QJsonArray workTypes = roadWorkPhase["workTypes"].toArray();
+        for (auto workType : workTypes) {
+            QJsonObject workTypeObject = workType.toObject();
+
+            QString desc = workTypeObject["description"].toString();
+            if (desc != "") {
+                item.workDesc.append(desc);
+            }
+        }
 
         roadworks.append(item);
     }
     return roadworks;
+}
+
+QByteArray roadWorksAPI::GetRoadWorks()
+{
+    QNetworkAccessManager* manager = new QNetworkAccessManager();
+    QNetworkRequest request;
+    request.setUrl(QUrl(url));
+    // Digitraffic-user header
+    request.setRawHeader("Digitraffic-User", "TripInfo");
+
+    QNetworkReply *reply = manager->get(request);
+
+    QEventLoop loop;
+    QObject::connect(reply, &QNetworkReply::finished,
+                     &loop, &QEventLoop::quit);
+    loop.exec();
+
+    // Handle error, don't add roadworks if one arises
+    if (reply->error() != QNetworkReply::NoError)
+    {
+        qDebug() << reply->errorString();
+        QByteArray error;
+        return error;
+    }
+
+    // Received data
+    QByteArray data = reply->readAll();
+
+    return data;
 }

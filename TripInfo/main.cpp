@@ -12,6 +12,7 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
 
     RoadWorks roadWorks;
+    roadWorks.showRoadWorks(true);
     weatherwarnings weatherWarnings;
 
     engine.rootContext()->setContextProperty(

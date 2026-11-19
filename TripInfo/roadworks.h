@@ -1,6 +1,5 @@
 #include <QObject>
 #include <QDebug>
-#include "roadWorkAPI.h"
 
 class RoadWorks : public QObject
 {
@@ -23,5 +22,5 @@ signals:
 
 private:
     bool roadWorkLayerCreated = false;
-    bool roadWorksVisible = false;
+    bool roadWorksVisible = true;
 };
