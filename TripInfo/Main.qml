@@ -147,29 +147,120 @@ Window {
             }
         }
 
-    Rectangle {
-        id: weatherPanel
+    Column {
+        id: warningBanner
+        visible: weatherWarnings.visible && warningRepeater.count > 0
+        spacing: 6
+        width: Math.min(360, parent.width - layerPanel.width - 40)
 
-        width: 200
-        height: 100
-        radius: 8
-        color: "#CCFFFFFF"
-        border.color: "gray"
+        anchors {
+            top: parent.top
+            left: parent.left
+            margins: 10
+        }
 
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.margins: 10
+        function severityColor(s) {
+            switch (s) {
+            case "Extreme":  return "#E53935"
+            case "Severe":   return "#FB8C00"
+            case "Moderate": return "#FDD835"
+            default:         return "#CCFFFFFF"
+            }
+        }
 
-        visible: weatherWarnings.visible
+        Repeater {
+            id: warningRepeater
+            model: weatherWarnings.warningList
 
-        Column {
+            delegate: Rectangle {
+                required property var modelData
+
+                width: warningBanner.width
+                height: 40
+                radius: 8
+                color: warningBanner.severityColor(modelData.severity)
+                border.color: "gray"
+
+                Label {
+                    anchors.fill: parent
+                    anchors.margins: 8
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                    font.bold: true
+                    color: "black"
+                    text: modelData.event || modelData.headline
+                }
+
+                TapHandler {
+                    onTapped: {
+                        detailPopup.warning = modelData
+                        detailPopup.open()
+                    }
+                }
+            }
+        }
+    }
+
+    Popup {
+        id: detailPopup
+        property var warning: ({})
+
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(460, parent.width - 40)
+        height: Math.min(500, parent.height - 40)
+        modal: true
+        focus: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+        function fmt(d) {
+            return d && !isNaN(d.getTime()) ? Qt.formatDateTime(d, "d.M.yyyy hh:mm") : "-"
+        }
+
+        ScrollView {
             anchors.fill: parent
-            anchors.margins: 10
-            spacing: 8
+            clip: true
 
-            Label {
-                text: "Säävaroitukset"
-                font.bold: true
+            Column {
+                width: detailPopup.width - 40
+                spacing: 8
+
+                Label {
+                    width: parent.width
+                    text: detailPopup.warning.headline || ""
+                    font.bold: true
+                    font.pixelSize: 18
+                    wrapMode: Text.Wrap
+                }
+                Label {
+                    text: "Vakavuus: " + detailPopup.warning.severity
+                    wrapMode: Text.Wrap
+                    width: parent.width
+                }
+                Label {
+                    text: "Alkaa: " + detailPopup.fmt(detailPopup.warning.onset)
+                          + "\nPäättyy: " + detailPopup.fmt(detailPopup.warning.expires)
+                }
+                Label {
+                    width: parent.width
+                    text: "Alueet: " + (detailPopup.warning.areas || []).join(", ")
+                    wrapMode: Text.Wrap
+                }
+                Label {
+                    width: parent.width
+                    text: detailPopup.warning.description || ""
+                    wrapMode: Text.Wrap
+                }
+                Label {
+                    width: parent.width
+                    visible: !!detailPopup.warning.instruction
+                    text: "Ohjeet: " + detailPopup.warning.instruction
+                    wrapMode: Text.Wrap
+                }
+                Button {
+                    text: "Sulje"
+                    onClicked: detailPopup.close()
+                }
             }
         }
     }
