@@ -6,7 +6,7 @@
 #include <algorithm>
 
 namespace {
-constexpr int pollIntervalMs = 15 * 60 * 1000;
+    constexpr int pollIntervalMs = 15 * 60 * 1000;
 }
 
 //constructor
@@ -48,6 +48,7 @@ bool weatherwarnings::visible() const
 }
 
 //replaces stored warnings with the newly parsed set of warnings
+//WeatherResult travels through signal by const reference
 void weatherwarnings::applyResult(const WeatherResult &result) {
     warnings.clear();
     for (const weatherwarning &w : result.warnings)

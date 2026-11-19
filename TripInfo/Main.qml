@@ -6,8 +6,8 @@ import QtPositioning
 
 
 Window {
-    width: Qt.platform.os == "android" ? Screen.width : 512
-    height: Qt.platform.os == "android" ? Screen.height : 512
+    width: Qt.platform.os === "android" ? Screen.width : 512
+    height: Qt.platform.os === "android" ? Screen.height : 512
     visible: true
     title: map.center + " zoom " + map.zoomLevel.toFixed(3)
            + " min " + map.minimumZoomLevel + " max " + map.maximumZoomLevel
@@ -151,7 +151,7 @@ Window {
         id: warningBanner
         visible: weatherWarnings.visible && warningRepeater.count > 0
         spacing: 6
-        width: Math.min(360, parent.width - layerPanel.width - 40)
+        width: Math.min(150, parent.width - layerPanel.width - 40)
 
         anchors {
             top: parent.top
@@ -161,9 +161,9 @@ Window {
 
         function severityColor(s) {
             switch (s) {
-            case "Extreme":  return "#E53935"
+            case "Extreme":  return "#BA2622"
             case "Severe":   return "#FB8C00"
-            case "Moderate": return "#FDD835"
+            case "Moderate": return "#EDCC5F"
             default:         return "#CCFFFFFF"
             }
         }
@@ -256,6 +256,9 @@ Window {
                     visible: !!detailPopup.warning.instruction
                     text: "Ohjeet: " + detailPopup.warning.instruction
                     wrapMode: Text.Wrap
+                }
+                Label {
+                    text: "Varoitus annettu: " + detailPopup.fmt(detailPopup.warning.sent)
                 }
                 Button {
                     text: "Sulje"

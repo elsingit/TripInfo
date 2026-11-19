@@ -4,7 +4,6 @@
 #include <QNetworkRequest>
 #include <QUrl>
 
-
 //holds feed URL, request timeout
 namespace {
     const QUrl feedUrl("https://alerts.fmi.fi/cap/feed/atom_fi-FI.xml");
@@ -23,7 +22,7 @@ WeatherAPI::WeatherAPI(QObject *parent) : QObject(parent),
 {
 }
 
-//fetches feed, calls parse, filters it
+//fetches feed, calls parse
 void WeatherAPI::fetch() {
     QNetworkRequest req(feedUrl);
     req.setTransferTimeout(timeoutMs);
@@ -75,9 +74,9 @@ void WeatherAPI::parseAlert(QXmlStreamReader &xml, WeatherResult &result) const
         const auto name = xml.name();
 
         if (name == u"identifier")      identifier = xml.readElementText();
-        else if (name == u"msgType")    msgType = xml.readElementText();
-        else if (name == u"status")     status = xml.readElementText();
-        else if (name == u"references") references = xml.readElementText();
+        else if (name == u"msgType")    msgType = xml.readElementText(); //alert/update/cancel or none of those
+        else if (name == u"status")     status = xml.readElementText(); //is it a "real" alert
+        else if (name == u"references") references = xml.readElementText(); //what is updated/canceled
         else if (name == u"sent")       sent = readDate(xml);
         else if (name == u"info" && !infoSeen) {
             infoSeen = true;
