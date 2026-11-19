@@ -13,8 +13,11 @@ This application can be run by downloading the zip named version_xx. After unzip
 C++, Qt(Qt Location, QT Positioning, QT Test), CMake, GitLab
 
 ## Data sources
-Digitraffic road traffic messages:
-https://tie.digitraffic.fi/api/traffic-message/v2/roadworks 
+
+- Digitraffic road traffic messages (roadworks): https://tie.digitraffic.fi/api/traffic-message/v2/roadworks
+  Requests include a Digitraffic-User header. Digitraffic recommends it, and requests without it may be throttled.
+- FMI weather warnings (CAP feed): https://alerts.fmi.fi/cap/feed/atom_en-GB.xml
+  Contains warnings in effect for the next 0-5 days. Data is © Finnish Meteorological Institute, licensed under Creative Commons BY 4.0.
 
 Weather warnings:
 https://alerts.fmi.fi/cap/feed/atom_en-GB.xml 
