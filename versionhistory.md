@@ -23,6 +23,9 @@ This version history covers the design document. The document was first worked o
 
 The self-evaluation describes further how the project workload was distributed.
 
+
+The table below shows how the responsibilities were divided on the implementation plan. Commit history shows actual changes, but these were the main responsibility areas for each team member.
+
 **Table 2: Main development responsibilities of the team members**
 
 | Author | Files implemented |
