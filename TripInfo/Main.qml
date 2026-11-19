@@ -243,11 +243,6 @@ Window {
                 }
                 Label {
                     width: parent.width
-                    text: "Alueet: " + (detailPopup.warning.areas || []).join(", ")
-                    wrapMode: Text.Wrap
-                }
-                Label {
-                    width: parent.width
                     text: detailPopup.warning.description || ""
                     wrapMode: Text.Wrap
                 }
