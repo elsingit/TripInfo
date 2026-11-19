@@ -18,7 +18,6 @@ https://tie.digitraffic.fi/api/traffic-message/v2/roadworks
 
 Weather warnings:
 https://alerts.fmi.fi/cap/feed/atom_en-GB.xml 
--FMI weather warnings: 
 
 ## Documentation
 The design document (UML diagrams, architecture, work packages) is in docs/.
