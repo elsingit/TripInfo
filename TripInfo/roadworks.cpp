@@ -43,3 +43,11 @@ bool RoadWorks::createRoadWorkMap()
     }
     return true;
 }
+
+void RoadWorks::updateRoadWorks()
+{
+    bool works = createRoadWorkMap();
+    if (works) {
+        qDebug() << "Updated(:";
+    }
+}

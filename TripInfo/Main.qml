@@ -67,7 +67,43 @@ Window {
             sequence: StandardKey.ZoomOut
             onActivated: map.zoomLevel = Math.round(map.zoomLevel - 1)
         }
+
+        Timer {
+            id: buttonTimer
+            interval: 5 * 60 * 1000 // 5 minutes
+            running: true
+            repeat: false
+
+            onTriggered: {
+                dataButton.visible = true
+            }
+        }
+
+        Button {
+            id: dataButton
+            text: "Päivitä data"
+            visible: false
+
+            anchors {
+                bottom: parent.bottom
+                left: parent.left
+                margins: 10
+            }
+
+
+            onClicked: {
+                visible = false
+
+                // Call functions to update data under her
+                roadWorks.updateRoadWorks()
+                weatherWarnings.refresh()
+
+                buttonTimer.start()
+            }
+        }
     }
+
+
 
     Rectangle {
             id: layerPanel

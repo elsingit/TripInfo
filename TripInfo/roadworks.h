@@ -15,6 +15,7 @@ public:
 
     Q_INVOKABLE void showRoadWorks(bool show);
     Q_INVOKABLE bool createRoadWorkMap();
+    Q_INVOKABLE void updateRoadWorks();
 
     bool visible() const;
 
