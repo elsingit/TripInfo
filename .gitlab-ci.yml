@@ -12,6 +12,17 @@ stages:
   - build
   - analyze
 
+workflow:
+  rules:
+    - changes:
+        - "**/*.cpp"
+        - "**/*.h"
+        - "**/*.qml"
+        - "CMakeLists.txt"
+        - ".clang-format"
+        - ".clang-tidy"
+        - ".gitlab-ci.yml"
+        
 variables:
   DEBIAN_FRONTEND: noninteractive
   QT_VERSION: "6.10.0"
