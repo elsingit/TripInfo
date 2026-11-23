@@ -39,9 +39,13 @@ set_target_properties(appTripInfo PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
 
-target_link_libraries(appTripInfo
-    PRIVATE tripinfo_core Qt6::Quick Qt6::Location Qt6::Network
+find_package(Qt6 REQUIRED COMPONENTS
+Quick
+Location
+Positioning
 )
+
+target_link_libraries(appTripInfo PRIVATE tripinfo_core Qt6::Quick Qt6::Location Qt6::Network)
 
 install(TARGETS appTripInfo
     BUNDLE DESTINATION .
