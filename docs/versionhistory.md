@@ -19,7 +19,7 @@ This version history covers the design document. The document was first worked o
 | Elsi Häkkinen | 1.7 | 6.11.2026 | Final review, fixing of figures |
 | Salla Valio | 2.0 | 6.11.2026 | Finishing design document for mid-submission |
 |All | 2.1 |19.11.2026 | Working on Final Design document |
-|| 2.2 | | |
+|Salla and Meri Välimäki| 2.2 |23.11.2026 | Worked on 1 & 7, and fixed titles|
 
 The self-evaluation describes further how the project workload was distributed.
 
