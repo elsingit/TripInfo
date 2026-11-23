@@ -1,16 +1,19 @@
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls.Basic
 import QtLocation
 import QtPositioning
 
-
 Window {
+    id: window
+
     width: Qt.platform.os === "android" ? Screen.width : 512
     height: Qt.platform.os === "android" ? Screen.height : 512
+
     visible: true
-    title: map.center + " zoom " + map.zoomLevel.toFixed(3)
-           + " min " + map.minimumZoomLevel + " max " + map.maximumZoomLevel
+    title: "TripInfo"
+
     Plugin {
         id: mapPlugin
         name: "osm"
@@ -18,11 +21,25 @@ Window {
 
     Map {
         id: map
+
         anchors.fill: parent
         plugin: mapPlugin
-        center: QtPositioning.coordinate(61.50, 23.76) // Tampere
+
+        center: QtPositioning.coordinate(61.50, 23.76)
         zoomLevel: 14
-        property geoCoordinate startCentroid
+
+        // Route selection
+        property bool selectingRoute: false
+        property bool startFound: false
+
+        property var routeStart:
+            QtPositioning.coordinate(0, 0)
+
+        property var routeDestination:
+            QtPositioning.coordinate(61.50, 23.76)
+
+        property var startCentroid
+
 
         PinchHandler {
             id: pinch
@@ -40,6 +57,7 @@ Window {
             }
             grabPermissions: PointerHandler.TakeOverForbidden
         }
+
         WheelHandler {
             id: wheel
             // workaround for QTBUG-87646 / QTBUG-112394 / QTBUG-112432:
@@ -51,6 +69,7 @@ Window {
             rotationScale: 1/120
             property: "zoomLevel"
         }
+
         DragHandler {
             id: drag
             target: null
@@ -68,9 +87,108 @@ Window {
             onActivated: map.zoomLevel = Math.round(map.zoomLevel - 1)
         }
 
+        // Route finding
+        TapHandler {
+            enabled: map.selectingRoute
+            acceptedButtons: Qt.LeftButton
+
+            onTapped: (eventPoint, button) => {
+                let coord = map.toCoordinate(eventPoint.position, false)
+
+                if (!map.startFound) {
+                    map.routeStart = coord
+                    map.startFound = true
+                    instructionText.text = "Klikkaa määränpäätä kartalta"
+                } else {
+                    map.routeDestination = coord
+                    map.calculateRoute()
+                }
+            }
+        }
+
+        // Route calculations
+        RouteModel {
+            id: routeModel
+
+            plugin: map.plugin
+
+            query: RouteQuery {
+                id: routeQuery
+            }
+
+            onStatusChanged: {
+                if (status === RouteModel.Ready) {
+
+                    if (count > 0) {
+                        console.log("Route calculated!")
+
+                        map.selectingRoute = false
+                        map.startFound = false
+
+                        let route = get(0)
+
+                        console.log(
+                            "Distance:",
+                            route.distance,
+                            "meters"
+                        )
+
+                        console.log(
+                            "Travel time:",
+                            route.travelTime,
+                            "seconds"
+                        )
+                    } else {
+                        console.log("No route found")
+                    }
+                }
+
+                if (status === RouteModel.Error) {
+                    console.log("Route calculation failed")
+                }
+            }
+        }
+
+        // Show route
+
+        MapItemView {
+            model: routeModel
+
+            delegate: MapRoute {
+                route: routeData
+
+                line.color: "#1976D2"
+                line.width: 6
+
+                smooth: true
+                opacity: 0.85
+            }
+        }
+
+        // Route calculation
+        function calculateRoute() {
+
+            routeQuery.clearWaypoints()
+
+            routeQuery.addWaypoint(routeStart)
+            routeQuery.addWaypoint(routeDestination)
+
+            routeQuery.travelModes =
+                RouteQuery.CarTravel
+
+            routeQuery.routeOptimizations =
+                RouteQuery.FastestRoute
+
+            routeModel.update()
+
+            map.center = routeDestination
+        }
+
+        // Data update timer
         Timer {
             id: buttonTimer
-            interval: 5 * 60 * 1000 // 5 minutes
+
+            interval: 5 * 60 * 1000
             running: true
             repeat: false
 
@@ -79,8 +197,10 @@ Window {
             }
         }
 
+        // Data update button
         Button {
             id: dataButton
+
             text: "Päivitä data"
             visible: false
 
@@ -90,36 +210,81 @@ Window {
                 margins: 10
             }
 
-
             onClicked: {
                 visible = false
 
-                // Call functions to update data under her
                 roadWorks.updateRoadWorks()
                 weatherWarnings.refresh()
 
                 buttonTimer.start()
             }
         }
-    }
 
+        // Button for starting to find route.
+        Button {
+            id: findRouteButton
 
+            text: "Etsi reitti"
 
-    Rectangle {
+            visible: map.selectingRoute
+                 ? false
+                 : true
+
+            anchors {
+                bottom: parent.bottom
+                right: parent.right
+                margins: 10
+            }
+
+            onClicked: {
+                map.startFound = false
+                instructionText.text = "Klikkaa aloituspiste kartalta"
+                map.selectingRoute = true
+            }
+        }
+
+        // Instructions for finding route.
+        Rectangle {
+            id: routeInstruction
+
+            anchors {
+                horizontalCenter: parent.horizontalCenter
+                bottom: parent.bottom
+                bottomMargin: 15
+            }
+
+            width: instructionText.implicitWidth + 30
+            height: 40
+            visible: map.selectingRoute
+
+            Text {
+                id: instructionText
+                anchors.centerIn: parent
+                text: "Klikkaa aloituspiste kartalta"
+            }
+        }
+
+        // Warnings and roadwork choices
+        Rectangle {
             id: layerPanel
+
             width: 160
             height: 140
+
             radius: 8
             color: "#CCFFFFFF"
             border.color: "gray"
 
-            anchors.top: parent.top
-            anchors.right: parent.right
-            anchors.margins: 10
+            anchors {
+                top: parent.top
+                right: parent.right
+                margins: 10
+            }
 
             Column {
                 anchors.fill: parent
                 anchors.margins: 10
+
                 spacing: 8
 
                 Label {
@@ -129,8 +294,10 @@ Window {
 
                 Switch {
                     id: roadWorkSwitch
+
                     text: "Tietyöt"
                     checked: true
+
                     onCheckedChanged: {
                         roadWorks.showRoadWorks(checked)
                     }
@@ -138,8 +305,10 @@ Window {
 
                 Switch {
                     id: weatherSwitch
+
                     text: "Säävaroitukset"
                     checked: true
+
                     onCheckedChanged: {
                         weatherWarnings.showWeatherWarnings(checked)
                     }
@@ -259,7 +428,9 @@ Window {
                     text: "Sulje"
                     onClicked: detailPopup.close()
                 }
+                }
             }
         }
     }
 }
+
