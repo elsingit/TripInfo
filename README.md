@@ -3,15 +3,24 @@
 
 This repository contains group Gangaroos group assignment for course COMP.SE.110 Software design. The project in question is TripInfo, an application for seeing roadworks and weather warnings before going on a drive.
 
+## Contributing to the program
+Install QtCreator with student license from https://www.qt.io/development/qt-educational-license#application Make sure that the version installed is Qt6.12. Choose development tools and then desktop tools. Also, choose to customize installation. Find and install QtPositioning and QtLocation with Qt version 6.12. Finish installation. Get code from Git with git clone with [SSH key](https://plus.tuni.fi/graderC/static/compcs110-s2021/rounds/rn1/05__ssh_fi.html) by using command "git clone git@course-gitlab.tuni.fi:compse110-fall2026/gangaroos.git". Then create a branch to do your implementation. Also, mark which work package you are working on. After feature is done, fetch from main and make sure that there are no conflicts or solve them. Create a merge request and assign another team member to review the request.
+
 ## Using the application
-This application can be run by downloading the zip named version_xx. After unzipping the folder, navigate to Desktop_Qt_6_12_0_MinGW_64_bit_Release and open file appTripInfo.exe and the application should run automatically without need to download anything. The code can also be run on Qt Creator after downloading the application with version Qt6.12 and installing QtPositioning and QtLocation as extras.
+This application can be run by downloading the zip named version_xx. After unzipping the folder, navigate to Desktop_Qt_6_12_0_MinGW_64_bit_Release and open file appTripInfo.exe and the application should run automatically without need to download anything.
 
 ## Technologies
 C++, Qt(Qt Location, QT Positioning, QT Test), CMake, GitLab
 
-Data sources
--Digitraffic road traffic messages:
--FMI weather warnings: 
+## Data sources
+
+- Digitraffic road traffic messages (roadworks): https://tie.digitraffic.fi/api/traffic-message/v2/roadworks
+  Requests include a Digitraffic-User header. Digitraffic recommends it, and requests without it may be throttled.
+- FMI weather warnings (CAP feed): https://alerts.fmi.fi/cap/feed/atom_en-GB.xml
+  Contains warnings in effect for the next 0-5 days. Data is © Finnish Meteorological Institute, licensed under Creative Commons BY 4.0.
+
+Weather warnings:
+https://alerts.fmi.fi/cap/feed/atom_en-GB.xml 
 
 ## Documentation
 The design document (UML diagrams, architecture, work packages) is in docs/.

@@ -3,9 +3,10 @@
 
 #include <QDebug>
 #include <QXmlStreamReader>
+#include <algorithm>
 
 namespace {
-constexpr int pollIntervalMs = 15 * 60 * 1000;
+    constexpr int pollIntervalMs = 15 * 60 * 1000;
 }
 
 //constructor
@@ -47,6 +48,7 @@ bool weatherwarnings::visible() const
 }
 
 //replaces stored warnings with the newly parsed set of warnings
+//WeatherResult travels through signal by const reference
 void weatherwarnings::applyResult(const WeatherResult &result) {
     warnings.clear();
     for (const weatherwarning &w : result.warnings)
@@ -55,6 +57,7 @@ void weatherwarnings::applyResult(const WeatherResult &result) {
 
     lastUpdated = QDateTime::currentDateTime();
     setError(result.error);
+    emit warningsChanged();
 
     qDebug() << "Fetched OK, relevant warnings:" << warnings.size();
     for (const weatherwarning &w : std::as_const(warnings))
@@ -76,4 +79,18 @@ void weatherwarnings::setError(const QString &e)
     error = e;
     if (!e.isEmpty())
         qDebug() << "Fetch failed:" << e;
+}
+
+QVariantList weatherwarnings::warningList() const
+{
+    QList<weatherwarning> sorted = warnings.values();
+    std::sort(sorted.begin(), sorted.end(),
+              [](const weatherwarning &a, const weatherwarning &b) {
+                  return a.onset < b.onset;
+              });
+
+    QVariantList list;
+    for (const weatherwarning &w : std::as_const(sorted))
+        list << w.toVariantMap();
+    return list;
 }
