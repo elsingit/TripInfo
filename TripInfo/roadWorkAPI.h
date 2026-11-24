@@ -36,6 +36,54 @@ public:
         QVector<QString> startTime;
         QVector<QString> endTime;
         QVector<QString> workDesc;
+
+        //converts the struct into a QVariantMap for QML
+        QVariantMap toVariantMap() const {
+            QVariantList coords;
+
+            for (const auto& coord : coordinates)
+            {
+                coords.append(QVariant::fromValue(coord));
+            }
+
+            QVariantList nameList;
+
+            for (const auto& name : names) {
+                nameList.append(QVariant::fromValue(name));
+            }
+
+            QVariantList days;
+
+            for (const auto& day: weekday) {
+                days.append(QVariant::fromValue(day));
+            }
+
+            QVariantList start;
+
+            for (const auto& time : startTime) {
+                start.append(QVariant::fromValue(time));
+            }
+
+            QVariantList end;
+
+            for (const auto& time : endTime) {
+                end.append(QVariant::fromValue(time));
+            }
+
+            QVariantList work;
+
+            for (const auto& desc : workDesc) {
+                work.append(QVariant::fromValue(desc));
+            }
+
+            return {
+                {"id", id}, {"coordinates", coords}, {"title", title},
+                {"desc", desc}, {"directionDesc", directionDesc},
+                {"alertCLocation", alertCLocation}, {"alertCLocationSecond", alertCLocationSecond},
+                {"names", nameList},{"weekday", days}, {"startTime", start},
+                {"endTime", end}, {"workDesc", work}
+            };
+        }
     };
 
     // Get all the roadworks

@@ -39,6 +39,14 @@ bool RoadWorks::createRoadWorkMap()
     auto rawData = api.GetRoadWorks();
     auto roadWorks = api.parseRoadWorks(rawData);
 
+    m_roadWorkList.clear();
+
+    for (const auto&work : roadWorks) {
+        m_roadWorkList.append(work.toVariantMap());
+    }
+
+    emit roadWorksChanged();
+
     qDebug() << "Päivitetty: " << api.GetUpdateTime();
     auto testi = roadWorks[0];
     qDebug() << "First:"

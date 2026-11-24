@@ -87,6 +87,20 @@ Window {
             onActivated: map.zoomLevel = Math.round(map.zoomLevel - 1)
         }
 
+        MapItemView {
+            id: roadworkIcon
+            model: roadWorks.roadWorkList
+
+            delegate: MapPolyline {
+                    path: modelData.coordinates
+
+                    line.width: 5
+                    line.color: "orange"
+
+                    visible: roadWorkSwitch.checked
+            }
+        }
+
         // Route finding
         TapHandler {
             enabled: map.selectingRoute
