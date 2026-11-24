@@ -88,7 +88,7 @@ Window {
         }
 
         MapItemView {
-            id: roadworkIcon
+            id: roadWorkRoute
             model: roadWorks.roadWorkList
 
             delegate: MapPolyline {
@@ -98,6 +98,39 @@ Window {
                     line.color: "orange"
 
                     visible: roadWorkSwitch.checked
+            }
+        }
+
+        MapItemView {
+            id: roadWorkIcon
+            model: roadWorks.roadWorkList
+
+            delegate: MapQuickItem {
+                coordinate: modelData.coordinates[0]
+
+                anchorPoint.x: 12
+                anchorPoint.y: 12
+
+                sourceItem: Rectangle {
+                    width: 24
+                    height: 24
+
+                    radius: 12
+                    color: "#FB8C00"
+                    border.color: "black"
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "🚧"
+                    }
+                }
+
+                TapHandler {
+                    onTapped: {
+                        roadWorkPopup.roadWork = modelData
+                        roadWorkPopup.open()
+                    }
+                }
             }
         }
 
@@ -442,6 +475,78 @@ Window {
                     text: "Sulje"
                     onClicked: detailPopup.close()
                 }
+                }
+            }
+        }
+    }
+    Popup {
+        id: roadWorkPopup
+        property var roadWork: ({})
+
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(460, parent.width - 40)
+        height: Math.min(500, parent.height - 40)
+        modal: true
+        focus: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+        function fmt(d) {
+            return d && !isNaN(d.getTime()) ? Qt.formatDateTime(d, "d.M.yyyy hh:mm") : "-"
+        }
+
+        ScrollView {
+            anchors.fill: parent
+            clip: true
+
+            Column {
+                width: roadWorkPopup.width - 40
+                spacing: 8
+
+                Label {
+                    width: parent.width
+                    text: roadWorkPopup.roadWork.title || ""
+                    font.bold: true
+                    font.pixelSize: 18
+                    wrapMode: Text.Wrap
+                }
+                Label {
+                    text: "Kuvaus: " + roadWorkPopup.roadWork.desc
+                    wrapMode: Text.Wrap
+                    width: parent.width
+                }
+                Label {
+                    text: "Työn tyyppi: " + roadWorkPopup.roadWork.workk
+                    wrapMode: Text.Wrap
+                    width: parent.width
+                }
+                Label {
+                    width: parent.width
+                    visible: !!roadWorkPopup.roadWork.directionDesc
+                    text: "Suunta: " + roadWorkPopup.roadWork.directionDesc
+                    wrapMode: Text.Wrap
+                }/*
+                Label {
+                    width: parent.width
+                    text: roadWorkPopup.roadWork.nameList
+                    wrapMode: Text.Wrap
+                }
+                Label {
+                    text: "Alkaa: " + roadWorkPopup.fmt(roadWorkPopup.roadWork.start)
+                          + "\nPäättyy: " + detailPopup.fmt(roadWorkPopup.roadWork.end)
+                }
+                Label {
+                    width: parent.width
+                    visible: !!roadWorkPopup.roadWork.weekday
+                    text: "Päivät" + roadWorkPopup.roadWork.weekday
+                    wrapMode: Text.Wrap
+                }*/
+                Label {
+                    text: "Data päivitetty: "
+                }
+                Button {
+                    text: "Sulje"
+                    onClicked: roadWorkPopup.close()
                 }
             }
         }
