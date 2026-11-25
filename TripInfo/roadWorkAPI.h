@@ -18,6 +18,7 @@ public:
     // Url for API call
     QString url = "https://tie.digitraffic.fi/api/traffic-message/v2/roadworks";
 
+    // Struct for storing roadwork information
     struct roadWork {
         QString id;
         QVector<QGeoCoordinate> coordinates;
@@ -36,7 +37,7 @@ public:
         QVector<QString> workDesc;
         QString updateTime;
 
-        //converts the struct into a QVariantMap for QML
+        // Converts the struct into a QVariantMap for QML
         QVariantMap toVariantMap() const {
             QVariantList coords;
 
@@ -75,6 +76,7 @@ public:
                 work.append(QVariant::fromValue(desc));
             }
 
+            // Connect clocations if there are 2
             QString cLocation = alertCLocation;
             if (alertCLocationSecond != "") {
                 cLocation += ", " + alertCLocationSecond;

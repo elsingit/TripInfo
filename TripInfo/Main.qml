@@ -87,6 +87,7 @@ Window {
             onActivated: map.zoomLevel = Math.round(map.zoomLevel - 1)
         }
 
+        // Location of roadworks
         MapItemView {
             id: roadWorkRoute
             model: roadWorks ? roadWorks.roadWorkList : []
@@ -101,6 +102,7 @@ Window {
             }
         }
 
+        // Clickable icon for each roadwork
         MapItemView {
             id: roadWorkIcon
             model: roadWorks ? roadWorks.roadWorkList : []
@@ -479,6 +481,8 @@ Window {
             }
         }
     }
+
+    // Popup for more information about roadworks
     Popup {
         id: roadWorkPopup
         property var roadWork: ({})
@@ -508,9 +512,9 @@ Window {
                     wrapMode: Text.Wrap
                 }
                 Label {
+                    width: parent.width
                     text: "Kuvaus: " + roadWorkPopup.roadWork.desc
                     wrapMode: Text.Wrap
-                    width: parent.width
                 }
                 Label {
                     width: parent.width
@@ -519,14 +523,14 @@ Window {
                     wrapMode: Text.Wrap
                 }
                 Label {
+                    width: parent.width
                     text: "Työn tyyppi: " + roadWorkPopup.roadWork.workDesc
                     wrapMode: Text.Wrap
-                    width: parent.width
                 }
                 Label {
+                    width: parent.width
                     text: "Alue: " + roadWorkPopup.roadWork.alertCLocation
                     wrapMode: Text.Wrap
-                    width: parent.width
                 }
 
                 Label {
@@ -536,8 +540,10 @@ Window {
                     wrapMode: Text.Wrap
                 }
                 Label {
+                    width: parent.width
                     text: "Alkaa: " + roadWorkPopup.roadWork.startTime
                           + "\nPäättyy: " + roadWorkPopup.roadWork.endTime
+                    wrapMode: Text.Wrap
                 }
                 Label {
                     width: parent.width

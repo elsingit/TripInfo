@@ -5,6 +5,7 @@ roadWorksAPI::roadWorksAPI() {
 
 QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
 {
+    // Vector for storing all the roadworks
     QVector<roadWorksAPI::roadWork> roadworks = {};
 
     // Parse data
@@ -12,10 +13,11 @@ QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
     QJsonDocument doc =
         QJsonDocument::fromJson(data, &error);
 
+    // Return empty vector if an error comes up
     if (error.error != QJsonParseError::NoError)
     {
-        qDebug() << error.errorString();
-        return roadworks;
+        qDebug() << "Error: " << error.errorString();
+        return {};
     }
 
     QJsonObject root = doc.object();
@@ -25,7 +27,7 @@ QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
     for (auto feature : features) {
         roadWork item;
 
-        // First go over locations to filter by municipality being Tampere
+        // Filter by municipality being Tampere
         QJsonObject featureObject = feature.toObject();
         QJsonObject properties = featureObject["properties"].toObject();
 
@@ -63,10 +65,11 @@ QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
             }
         }
 
-        //Get coordinates, lat, lon
+        // Get coordinates, lat, lon
         QJsonObject geometry = featureObject["geometry"].toObject();
         QString geometryType = geometry["type"].toString();
 
+        // Multilines and points are stored differently in the API
         if (geometryType == "MultiLineString") {
             QJsonArray coords = geometry["coordinates"].toArray();
             for (const auto& line : coords)
@@ -180,7 +183,7 @@ QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
             }
         }
 
-        // Get data update time
+        // Get the data update time
         item.updateTime = QDateTime::fromString(
                               properties["dataUpdatedTime"].toString(),
                               Qt::ISODate)
@@ -197,6 +200,7 @@ QByteArray roadWorksAPI::GetRoadWorks()
     QNetworkAccessManager* manager = new QNetworkAccessManager();
     QNetworkRequest request;
     request.setUrl(QUrl(url));
+
     // Digitraffic-user header
     request.setRawHeader("Digitraffic-User", "TripInfo");
 
@@ -210,9 +214,9 @@ QByteArray roadWorksAPI::GetRoadWorks()
     // Handle error, don't add roadworks if one arises
     if (reply->error() != QNetworkReply::NoError)
     {
-        qDebug() << reply->errorString();
+        qDebug() << "Roadworks API error" << reply->errorString();
         QByteArray error;
-        return error;
+        return {};
     }
 
     // Received data
