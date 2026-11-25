@@ -89,7 +89,7 @@ Window {
 
         MapItemView {
             id: roadWorkRoute
-            model: roadWorks.roadWorkList
+            model: roadWorks ? roadWorks.roadWorkList : []
 
             delegate: MapPolyline {
                     path: modelData.coordinates
@@ -103,7 +103,7 @@ Window {
 
         MapItemView {
             id: roadWorkIcon
-            model: roadWorks.roadWorkList
+            model: roadWorks ? roadWorks.roadWorkList : []
 
             delegate: MapQuickItem {
                 coordinate: modelData.coordinates[0]
@@ -486,16 +486,17 @@ Window {
         parent: Overlay.overlay
         anchors.centerIn: parent
         width: Math.min(460, parent.width - 40)
-        height: Math.min(400, parent.height - 40)
+        height: Math.min(contentColumn.implicitHeight + 30, parent.height - 40)
         modal: true
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
         ScrollView {
             anchors.fill: parent
-            clip: true
+            contentWidth: availableWidth
 
             Column {
+                id: contentColumn
                 width: roadWorkPopup.width - 40
                 spacing: 8
 
