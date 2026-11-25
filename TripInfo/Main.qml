@@ -149,7 +149,7 @@ Window {
 
     Column {
         id: warningBanner
-        visible: weatherWarnings.visible && warningRepeater.count > 0
+        visible: weatherWarnings.visible
         spacing: 6
         width: Math.min(150, parent.width - layerPanel.width - 40)
 
@@ -165,6 +165,26 @@ Window {
             case "Severe":   return "#FB8C00"
             case "Moderate": return "#EDCC5F"
             default:         return "#CCFFFFFF"
+            }
+        }
+
+        Rectangle {
+            visible: warningRepeater.count === 0
+            width: Math.min(emptyLabel.implicitWidth + 24, warningBanner.parent.width - layerPanel.width - 40)
+            height: 40
+            radius: 8
+            color: "#424242"
+            border.color: "gray"
+
+            Label {
+                id: emptyLabel
+                anchors.fill: parent
+                anchors.margins: 8
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+                font.bold: true
+                color: "white"
+                text: "Ei voimassa olevia säävaroituksia"
             }
         }
 
