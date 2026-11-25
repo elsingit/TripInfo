@@ -19,11 +19,6 @@ QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
     }
 
     QJsonObject root = doc.object();
-    dataUpdatedTime = QDateTime::fromString(
-                root["dataUpdatedTime"].toString(),
-                Qt::ISODate)
-                .toLocalTime()
-                .toString("dd.MM.yyyy HH:mm");
     QJsonArray features = root["features"].toArray();
 
     // Going through all the roadworks
@@ -70,21 +65,28 @@ QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
 
         //Get coordinates, lat, lon
         QJsonObject geometry = featureObject["geometry"].toObject();
-        QJsonArray coords = geometry["coordinates"].toArray();
-        for (const auto& line : coords)
-        {
-            QJsonArray lineArray = line.toArray();
+        QString geometryType = geometry["type"].toString();
 
-            for (const auto& point : lineArray)
+        if (geometryType == "MultiLineString") {
+            QJsonArray coords = geometry["coordinates"].toArray();
+            for (const auto& line : coords)
             {
-                QJsonArray pointArray = point.toArray();
+                QJsonArray lineArray = line.toArray();
 
-                double lon = pointArray[0].toDouble();
-                double lat = pointArray[1].toDouble();
+                for (const auto& point : lineArray)
+                {
+                    QJsonArray pointArray = point.toArray();
 
-                item.coordinates.append(
-                    QGeoCoordinate(lat, lon));
+                    double lon = pointArray[0].toDouble();
+                    double lat = pointArray[1].toDouble();
+
+                    item.coordinates.append(
+                        QGeoCoordinate(lat, lon));
+                }
             }
+        } else if (geometryType == "Point") {
+            QJsonArray point = geometry["coordinates"].toArray();
+            item.coordinates.append(QGeoCoordinate(point[1].toDouble(), point[0].toDouble()));
         }
 
         // Get roadwork id
@@ -114,17 +116,43 @@ QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
         QJsonObject roadWorkPhase = roadWorkPhases[0].toObject();
 
         // Get weekday(s) if exists, translate to Finnish
-        QMap<QString, QString> weekdayTranslations {{"Monday", "maanantai"}, {"Tuesday", "tiistai"},
-                                                   {"Wednesday", "keskiviikko"}, {"Thursday", "torstai"},
-                                                   {"Friday", "perjantai"}, {"Saturday", "lauantai"}, {"Sunday", "sunnuntai"}};
-
         QJsonArray workingHours = roadWorkPhase["workingHours"].toArray();
 
-        for (auto time : workingHours) {
-            QJsonObject timeObject = time.toObject();
-            QString weekday = timeObject["weekday"].toString();
-            QString weekdayFinnish = weekdayTranslations[weekday];
-            item.weekday.append(weekdayFinnish);
+        QMap<QString, QString> weekdayTranslations{
+            {"Monday", "maanantai"},
+            {"Tuesday", "tiistai"},
+            {"Wednesday", "keskiviikko"},
+            {"Thursday", "torstai"},
+            {"Friday", "perjantai"},
+            {"Saturday", "lauantai"},
+            {"Sunday", "sunnuntai"}
+        };
+
+        QStringList dayOrder{
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday"
+        };
+
+        QSet<QString> presentDays;
+
+        for (const auto& time : workingHours)
+        {
+            presentDays.insert(
+                time.toObject()["weekday"].toString());
+        }
+
+        for (const auto& day : dayOrder)
+        {
+            if (presentDays.contains(day))
+            {
+                item.weekday.append(
+                    weekdayTranslations[day]);
+            }
         }
 
         // Get start and end times and change to local time
@@ -154,6 +182,13 @@ QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
                 item.workDesc.append(desc);
             }
         }
+
+        // Get data update time
+        item.updateTime = QDateTime::fromString(
+                              properties["dataUpdatedTime"].toString(),
+                              Qt::ISODate)
+                              .toLocalTime()
+                              .toString("dd.MM.yyyy HH:mm");
 
         roadworks.append(item);
     }
@@ -187,9 +222,4 @@ QByteArray roadWorksAPI::GetRoadWorks()
     QByteArray data = reply->readAll();
 
     return data;
-}
-
-QString roadWorksAPI::GetUpdateTime()
-{
-    return dataUpdatedTime;
 }

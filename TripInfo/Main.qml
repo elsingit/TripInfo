@@ -486,14 +486,10 @@ Window {
         parent: Overlay.overlay
         anchors.centerIn: parent
         width: Math.min(460, parent.width - 40)
-        height: Math.min(500, parent.height - 40)
+        height: Math.min(400, parent.height - 40)
         modal: true
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-
-        function fmt(d) {
-            return d && !isNaN(d.getTime()) ? Qt.formatDateTime(d, "d.M.yyyy hh:mm") : "-"
-        }
 
         ScrollView {
             anchors.fill: parent
@@ -516,33 +512,42 @@ Window {
                     width: parent.width
                 }
                 Label {
-                    text: "Työn tyyppi: " + roadWorkPopup.roadWork.workk
+                    width: parent.width
+                    visible: roadWorkPopup.roadWork.names !== undefined && roadWorkPopup.roadWork.names.length > 0
+                    text: "Tiedot: " + (roadWorkPopup.roadWork.names ? roadWorkPopup.roadWork.names.join(", ") : "")
+                    wrapMode: Text.Wrap
+                }
+                Label {
+                    text: "Työn tyyppi: " + roadWorkPopup.roadWork.workDesc
                     wrapMode: Text.Wrap
                     width: parent.width
                 }
+                Label {
+                    text: "Alue: " + roadWorkPopup.roadWork.alertCLocation
+                    wrapMode: Text.Wrap
+                    width: parent.width
+                }
+
                 Label {
                     width: parent.width
                     visible: !!roadWorkPopup.roadWork.directionDesc
                     text: "Suunta: " + roadWorkPopup.roadWork.directionDesc
                     wrapMode: Text.Wrap
-                }/*
-                Label {
-                    width: parent.width
-                    text: roadWorkPopup.roadWork.nameList
-                    wrapMode: Text.Wrap
                 }
                 Label {
-                    text: "Alkaa: " + roadWorkPopup.fmt(roadWorkPopup.roadWork.start)
-                          + "\nPäättyy: " + detailPopup.fmt(roadWorkPopup.roadWork.end)
+                    text: "Alkaa: " + roadWorkPopup.roadWork.startTime
+                          + "\nPäättyy: " + roadWorkPopup.roadWork.endTime
                 }
                 Label {
                     width: parent.width
                     visible: !!roadWorkPopup.roadWork.weekday
-                    text: "Päivät" + roadWorkPopup.roadWork.weekday
+                    text: "Päivät: " + (roadWorkPopup.roadWork.weekday ? roadWorkPopup.roadWork.weekday.join(", ") : "")
                     wrapMode: Text.Wrap
-                }*/
+                }
                 Label {
-                    text: "Data päivitetty: "
+                    width: parent.width
+                    text: "Data päivitetty: " + roadWorkPopup.roadWork.updateTime
+                    wrapMode: Text.Wrap
                 }
                 Button {
                     text: "Sulje"

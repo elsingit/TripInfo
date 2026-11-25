@@ -47,42 +47,7 @@ bool RoadWorks::createRoadWorkMap()
 
     emit roadWorksChanged();
 
-    qDebug() << "Päivitetty: " << api.GetUpdateTime();
-    auto testi = roadWorks[0];
-    qDebug() << "First:"
-             << testi.coordinates.first();
-    qDebug() << "Last:"
-             << testi.coordinates.last();
-    qDebug() << testi.id;
-    qDebug() << testi.title;
-    qDebug() << testi.desc;
-    if (testi.directionDesc != "") {
-        qDebug() << testi.directionDesc;
-    }
-    qDebug() << testi.alertCLocation;
-    if (testi.alertCLocationSecond != "") {
-        qDebug() << testi.alertCLocationSecond;
-    }
-    if (!testi.names.isEmpty()) {
-        for (auto name : testi.names) {
-            qDebug() << name;
-        }
-    }
-    if (!testi.weekday.isEmpty()) {
-        for (auto day : testi.weekday) {
-            qDebug() << day;
-        }
-    }
-    for (auto start : testi.startTime) {
-        qDebug() << start;
-    }
-    for (auto end : testi.endTime) {
-        qDebug() << end;
-    }
-    for (QString desc : testi.workDesc) {
-        qDebug() << desc;
-    }
-
+    qDebug() << "Fetched OK, relevant roadworks: " << roadWorks.length();
 
     return true;
 }

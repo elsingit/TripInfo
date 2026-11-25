@@ -18,8 +18,6 @@ public:
     // Url for API call
     QString url = "https://tie.digitraffic.fi/api/traffic-message/v2/roadworks";
 
-    QString dataUpdatedTime;
-
     struct roadWork {
         QString id;
         QVector<QGeoCoordinate> coordinates;
@@ -36,6 +34,7 @@ public:
         QVector<QString> startTime;
         QVector<QString> endTime;
         QVector<QString> workDesc;
+        QString updateTime;
 
         //converts the struct into a QVariantMap for QML
         QVariantMap toVariantMap() const {
@@ -76,12 +75,17 @@ public:
                 work.append(QVariant::fromValue(desc));
             }
 
+            QString cLocation = alertCLocation;
+            if (alertCLocationSecond != "") {
+                cLocation += ", " + alertCLocationSecond;
+            }
+
             return {
                 {"id", id}, {"coordinates", coords}, {"title", title},
                 {"desc", desc}, {"directionDesc", directionDesc},
-                {"alertCLocation", alertCLocation}, {"alertCLocationSecond", alertCLocationSecond},
+                {"alertCLocation", cLocation},
                 {"names", nameList},{"weekday", days}, {"startTime", start},
-                {"endTime", end}, {"workDesc", work}
+                {"endTime", end}, {"workDesc", work}, {"updateTime", updateTime}
             };
         }
     };
@@ -91,9 +95,6 @@ public:
 
     // Parse and filter roadworks
     QVector<roadWork> parseRoadWorks(QByteArray &data);
-
-    QString GetUpdateTime();
-
 };
 
 #endif // ROADWORKAPI_H
