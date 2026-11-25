@@ -115,6 +115,20 @@ QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
         }
         QJsonObject roadWorkPhase = roadWorkPhases[0].toObject();
 
+        // Get start and end times and change to local time, filter out roadwork not in effect now
+        QJsonObject timeAndDuration = roadWorkPhase["timeAndDuration"].toObject();
+
+        QDateTime start = QDateTime::fromString(timeAndDuration["startTime"].toString(), Qt::ISODate).toLocalTime();
+        QDateTime end = QDateTime::fromString(timeAndDuration["endTime"].toString(), Qt::ISODate).toLocalTime();
+
+        if (QDateTime::currentDateTime() > start  && QDateTime::currentDateTime() < end) {
+            item.startTime.append(start.toString("dd.MM.yyyy HH:mm"));
+            item.endTime.append(end.toString("dd.MM.yyyy HH:mm"));
+        }
+        else {
+            continue;
+        }
+
         // Get weekday(s) if exists, translate to Finnish
         QJsonArray workingHours = roadWorkPhase["workingHours"].toArray();
 
@@ -154,23 +168,6 @@ QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
                     weekdayTranslations[day]);
             }
         }
-
-        // Get start and end times and change to local time
-        QJsonObject timeAndDuration = roadWorkPhase["timeAndDuration"].toObject();
-
-        item.startTime.append(
-            QDateTime::fromString(
-                timeAndDuration["startTime"].toString(),
-                Qt::ISODate)
-                .toLocalTime()
-                .toString("dd.MM.yyyy HH:mm"));
-
-        item.endTime.append(
-            QDateTime::fromString(
-                timeAndDuration["endTime"].toString(),
-                Qt::ISODate)
-                .toLocalTime()
-                .toString("dd.MM.yyyy HH:mm"));;
 
         // Get work description
         QJsonArray workTypes = roadWorkPhase["workTypes"].toArray();
