@@ -7,6 +7,7 @@
 
 namespace {
     constexpr int pollIntervalMs = 15 * 60 * 1000;
+    constexpr int lookAheadHours = 12;
 }
 
 //constructor
@@ -81,16 +82,29 @@ void weatherwarnings::setError(const QString &e)
         qDebug() << "Fetch failed:" << e;
 }
 
+//only warnings that are current or will apply within 12 hours
+//are added to the list
 QVariantList weatherwarnings::warningList() const
 {
-    QList<weatherwarning> sorted = warnings.values();
-    std::sort(sorted.begin(), sorted.end(),
+    const QDateTime now = QDateTime::currentDateTime();
+    const QDateTime horizon = now.addSecs(lookAheadHours * 60 * 60);
+
+    QList<weatherwarning> relevant;
+    for (const weatherwarning &w : std::as_const(warnings)) {
+        const bool expired = w.expires.isValid() && w.expires < now;
+        const bool startsTooLate = w.onset.isValid() && w.onset > horizon;
+
+        if (!expired && !startsTooLate)
+            relevant << w;
+    }
+
+    std::sort(relevant.begin(), relevant.end(),
               [](const weatherwarning &a, const weatherwarning &b) {
                   return a.onset < b.onset;
               });
 
     QVariantList list;
-    for (const weatherwarning &w : std::as_const(sorted))
+    for (const weatherwarning &w : std::as_const(relevant))
         list << w.toVariantMap();
     return list;
 }
