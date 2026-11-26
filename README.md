@@ -12,7 +12,7 @@ This repository contains group Gangaroos group assignment for course COMP.SE.110
 - Get code from Git with git clone with [SSH key](https://plus.tuni.fi/graderC/static/compcs110-s2021/rounds/rn1/05__ssh_fi.html) by using command "git clone git@course-gitlab.tuni.fi:compse110-fall2026/gangaroos.git". 
 - Create a branch to do your implementation. Also, mark which work package you are working on on GitLab. 
 - After feature is done, fetch from main and make sure that there are no conflicts or solve them. 
-- Lint code in QtCreator by choosing Analyze -> Clang-Tidy
+- Lint code in QtCreator by choosing Analyze -> Clang-Tidy and Analyze -> Clazy
 - Create a merge request and assign another team member to review the request.
 
 ## Using the application
