@@ -16,7 +16,7 @@ public:
     Q_INVOKABLE void showRoadWorks(bool show);
     Q_INVOKABLE bool createRoadWorkMap();
     Q_INVOKABLE void updateRoadWorks();
-    Q_INVOKABLE int countRoadWorksOnRoute(const QVariantList &routePath) const;
+    Q_INVOKABLE int countRoadWorksOnRoute(const QVariantList &routePath);
 
     bool visible() const;
 

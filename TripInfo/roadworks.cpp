@@ -76,7 +76,7 @@ void RoadWorks::updateRoadWorks()
     }
 }
 
-int RoadWorks::countRoadWorksOnRoute(const QVariantList &routePath) const
+int RoadWorks::countRoadWorksOnRoute(const QVariantList &routePath)
 {
     QList<QGeoCoordinate> route;
     for (const QVariant &v : routePath)

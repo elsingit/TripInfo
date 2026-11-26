@@ -31,6 +31,9 @@ Window {
         // Route selection
         property bool selectingRoute: false
         property bool startFound: false
+        property bool routeFound: false
+        property int warningCount: 0
+        property int roadWorkCount: 0
 
         property var routeStart:
             QtPositioning.coordinate(0, 0)
@@ -200,7 +203,9 @@ Window {
                     console.log("Roadworks on route:",
                     roadWorks.countRoadWorksOnRoute(get(0).path))
                 }
-                roadWorksOnRoute = roadWorks.countRoadWorksOnRoute(get(0).path);
+                map.roadWorkCount = roadWorks.countRoadWorksOnRoute(get(0).path);
+                map.warningCount = weatherWarnings.getWarningAmount();
+                map.routeFound = true;
             }
         }
 
@@ -248,14 +253,31 @@ Window {
                 bottomMargin: 15
             }
 
-            width: routeStateText.implicitWidth + 30
-            height: 40
-            visible: map.routeModel.Ready
+            width: routeStateContent.implicitWidth + 30
+            height: routeStateContent.implicitHeight + 20
+            visible: map.routeFound
 
-            Text {
-                id: routeStateText
+            Column {
+                id: routeStateContent
+
                 anchors.centerIn: parent
-                text: "Testing"
+                spacing: 5
+
+                Text {
+                    text: {
+                        if (map.warningCount === 0 && map.roadWorkCount === 0)
+                            return "Ajomukavuus on hyvä :)"
+                        else if (map.warningCount < 2 && map.roadWorkCount < 2)
+                            return "Ajomukavuus on ok."
+                        return "Ajomukavuus on huono :("
+                    }
+                }
+
+                Text {
+                    text: "Reitillä on " + map.roadWorkCount
+                          + " kpl tietöitä.\nReitillä on "
+                          + map.warningCount + " kpl säävaroituksia."
+                }
             }
         }
 
@@ -315,6 +337,7 @@ Window {
                 map.startFound = false
                 instructionText.text = "Klikkaa aloituspiste kartalta"
                 map.selectingRoute = true
+                map.routeFound = false
             }
         }
 
@@ -390,224 +413,205 @@ Window {
                 }
             }
         }
+    }
+        Column {
+            id: warningBanner
+            visible: weatherWarnings.visible && warningRepeater.count > 0
+            spacing: 6
+            width: Math.min(150, parent.width - layerPanel.width - 40)
 
-    Column {
-        id: warningBanner
-        visible: weatherWarnings.visible
-        spacing: 6
-        width: Math.min(150, parent.width - layerPanel.width - 40)
-
-        anchors {
-            top: parent.top
-            left: parent.left
-            margins: 10
-        }
-
-        function severityColor(s) {
-            switch (s) {
-            case "Extreme":  return "#BA2622"
-            case "Severe":   return "#FB8C00"
-            case "Moderate": return "#EDCC5F"
-            default:         return "#CCFFFFFF"
+            anchors {
+                top: parent.top
+                left: parent.left
+                margins: 10
             }
-        }
 
-        Rectangle {
-            visible: warningRepeater.count === 0
-            width: Math.min(emptyLabel.implicitWidth + 24, warningBanner.parent.width - layerPanel.width - 40)
-            height: 40
-            radius: 8
-            color: "#424242"
-            border.color: "gray"
-
-            Label {
-                id: emptyLabel
-                anchors.fill: parent
-                anchors.margins: 8
-                verticalAlignment: Text.AlignVCenter
-                elide: Text.ElideRight
-                font.bold: true
-                color: "white"
-                text: "Ei voimassa olevia säävaroituksia"
-            }
-        }
-
-        Repeater {
-            id: warningRepeater
-            model: weatherWarnings.warningList
-
-            delegate: Rectangle {
-                required property var modelData
-
-                width: warningBanner.width
-                height: 40
-                radius: 8
-                color: warningBanner.severityColor(modelData.severity)
-                border.color: "gray"
-
-                Label {
-                    anchors.fill: parent
-                    anchors.margins: 8
-                    verticalAlignment: Text.AlignVCenter
-                    elide: Text.ElideRight
-                    font.bold: true
-                    color: "black"
-                    text: modelData.event || modelData.headline
+            function severityColor(s) {
+                switch (s) {
+                case "Extreme":  return "#BA2622"
+                case "Severe":   return "#FB8C00"
+                case "Moderate": return "#EDCC5F"
+                default:         return "#CCFFFFFF"
                 }
+            }
 
-                TapHandler {
-                    onTapped: {
-                        detailPopup.warning = modelData
-                        detailPopup.open()
+            Repeater {
+                id: warningRepeater
+                model: weatherWarnings.warningList
+
+                delegate: Rectangle {
+                    required property var modelData
+
+                    width: warningBanner.width
+                    height: 40
+                    radius: 8
+                    color: warningBanner.severityColor(modelData.severity)
+                    border.color: "gray"
+
+                    Label {
+                        anchors.fill: parent
+                        anchors.margins: 8
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                        font.bold: true
+                        color: "black"
+                        text: modelData.event || modelData.headline
+                    }
+
+                    TapHandler {
+                        onTapped: {
+                            detailPopup.warning = modelData
+                            detailPopup.open()
+                        }
+                    }
+                }
+            }
+        }
+
+        Popup {
+            id: detailPopup
+            property var warning: ({})
+
+            parent: Overlay.overlay
+            anchors.centerIn: parent
+            width: Math.min(460, parent.width - 40)
+            height: Math.min(500, parent.height - 40)
+            modal: true
+            focus: true
+            closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+            function fmt(d) {
+                return d && !isNaN(d.getTime()) ? Qt.formatDateTime(d, "d.M.yyyy hh:mm") : "-"
+            }
+
+            ScrollView {
+                anchors.fill: parent
+                clip: true
+
+                Column {
+                    width: detailPopup.width - 40
+                    spacing: 8
+
+                    Label {
+                        width: parent.width
+                        text: detailPopup.warning.headline || ""
+                        font.bold: true
+                        font.pixelSize: 18
+                        wrapMode: Text.Wrap
+                    }
+                    Label {
+                        text: "Vakavuus: " + detailPopup.warning.severity
+                        wrapMode: Text.Wrap
+                        width: parent.width
+                    }
+                    Label {
+                        text: "Alkaa: " + detailPopup.fmt(detailPopup.warning.onset)
+                              + "\nPäättyy: " + detailPopup.fmt(detailPopup.warning.expires)
+                    }
+                    Label {
+                        width: parent.width
+                        text: detailPopup.warning.description || ""
+                        wrapMode: Text.Wrap
+                    }
+                    Label {
+                        width: parent.width
+                        visible: !!detailPopup.warning.instruction
+                        text: "Ohjeet: " + detailPopup.warning.instruction
+                        wrapMode: Text.Wrap
+                    }
+                    Label {
+                        text: "Varoitus annettu: " + detailPopup.fmt(detailPopup.warning.sent)
+                    }
+                    Button {
+                        text: "Sulje"
+                        onClicked: detailPopup.close()
+                    }
+                }
+            }
+        }
+
+        // Popup for more information about roadworks
+        Popup {
+            id: roadWorkPopup
+            property var roadWork: ({})
+
+            parent: Overlay.overlay
+            anchors.centerIn: parent
+            width: Math.min(460, parent.width - 40)
+            height: Math.min(contentColumn.implicitHeight + 30, parent.height - 40)
+            modal: true
+            focus: true
+            closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+            ScrollView {
+                anchors.fill: parent
+                contentWidth: availableWidth
+
+                Column {
+                    id: contentColumn
+                    width: roadWorkPopup.width - 40
+                    spacing: 8
+
+                    Label {
+                        width: parent.width
+                        text: roadWorkPopup.roadWork.title || ""
+                        font.bold: true
+                        font.pixelSize: 18
+                        wrapMode: Text.Wrap
+                    }
+                    Label {
+                        width: parent.width
+                        text: "Kuvaus: " + roadWorkPopup.roadWork.desc
+                        wrapMode: Text.Wrap
+                    }
+                    Label {
+                        width: parent.width
+                        visible: roadWorkPopup.roadWork.names !== undefined && roadWorkPopup.roadWork.names.length > 0
+                        text: "Tiedot: " + (roadWorkPopup.roadWork.names ? roadWorkPopup.roadWork.names.join(", ") : "")
+                        wrapMode: Text.Wrap
+                    }
+                    Label {
+                        width: parent.width
+                        text: "Työn tyyppi: " + roadWorkPopup.roadWork.workDesc
+                        wrapMode: Text.Wrap
+                    }
+                    Label {
+                        width: parent.width
+                        text: "Alue: " + roadWorkPopup.roadWork.alertCLocation
+                        wrapMode: Text.Wrap
+                    }
+
+                    Label {
+                        width: parent.width
+                        visible: !!roadWorkPopup.roadWork.directionDesc
+                        text: "Suunta: " + roadWorkPopup.roadWork.directionDesc
+                        wrapMode: Text.Wrap
+                    }
+                    Label {
+                        width: parent.width
+                        text: "Alkaa: " + roadWorkPopup.roadWork.startTime
+                              + "\nPäättyy: " + roadWorkPopup.roadWork.endTime
+                        wrapMode: Text.Wrap
+                    }
+                    Label {
+                        width: parent.width
+                        visible: !!roadWorkPopup.roadWork.weekday
+                        text: "Päivät: " + (roadWorkPopup.roadWork.weekday ? roadWorkPopup.roadWork.weekday.join(", ") : "")
+                        wrapMode: Text.Wrap
+                    }
+                    Label {
+                        width: parent.width
+                        text: "Data päivitetty: " + roadWorkPopup.roadWork.updateTime
+                        wrapMode: Text.Wrap
+                    }
+                    Button {
+                        text: "Sulje"
+                        onClicked: roadWorkPopup.close()
                     }
                 }
             }
         }
     }
 
-    Popup {
-        id: detailPopup
-        property var warning: ({})
 
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        width: Math.min(460, parent.width - 40)
-        height: Math.min(500, parent.height - 40)
-        modal: true
-        focus: true
-        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-
-        function fmt(d) {
-            return d && !isNaN(d.getTime()) ? Qt.formatDateTime(d, "d.M.yyyy hh:mm") : "-"
-        }
-
-        ScrollView {
-            anchors.fill: parent
-            clip: true
-
-            Column {
-                width: detailPopup.width - 40
-                spacing: 8
-
-                Label {
-                    width: parent.width
-                    text: detailPopup.warning.headline || ""
-                    font.bold: true
-                    font.pixelSize: 18
-                    wrapMode: Text.Wrap
-                }
-                Label {
-                    text: "Vakavuus: " + detailPopup.warning.severity
-                    wrapMode: Text.Wrap
-                    width: parent.width
-                }
-                Label {
-                    text: "Alkaa: " + detailPopup.fmt(detailPopup.warning.onset)
-                          + "\nPäättyy: " + detailPopup.fmt(detailPopup.warning.expires)
-                }
-                Label {
-                    width: parent.width
-                    text: detailPopup.warning.description || ""
-                    wrapMode: Text.Wrap
-                }
-                Label {
-                    width: parent.width
-                    visible: !!detailPopup.warning.instruction
-                    text: "Ohjeet: " + detailPopup.warning.instruction
-                    wrapMode: Text.Wrap
-                }
-                Label {
-                    text: "Varoitus annettu: " + detailPopup.fmt(detailPopup.warning.sent)
-                }
-                Button {
-                    text: "Sulje"
-                    onClicked: detailPopup.close()
-                }
-                }
-            }
-        }
-    }
-
-    // Popup for more information about roadworks
-    Popup {
-        id: roadWorkPopup
-        property var roadWork: ({})
-
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        width: Math.min(460, parent.width - 40)
-        height: Math.min(contentColumn.implicitHeight + 30, parent.height - 40)
-        modal: true
-        focus: true
-        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-
-        ScrollView {
-            anchors.fill: parent
-            contentWidth: availableWidth
-
-            Column {
-                id: contentColumn
-                width: roadWorkPopup.width - 40
-                spacing: 8
-
-                Label {
-                    width: parent.width
-                    text: roadWorkPopup.roadWork.title || ""
-                    font.bold: true
-                    font.pixelSize: 18
-                    wrapMode: Text.Wrap
-                }
-                Label {
-                    width: parent.width
-                    text: "Kuvaus: " + roadWorkPopup.roadWork.desc
-                    wrapMode: Text.Wrap
-                }
-                Label {
-                    width: parent.width
-                    visible: roadWorkPopup.roadWork.names !== undefined && roadWorkPopup.roadWork.names.length > 0
-                    text: "Tiedot: " + (roadWorkPopup.roadWork.names ? roadWorkPopup.roadWork.names.join(", ") : "")
-                    wrapMode: Text.Wrap
-                }
-                Label {
-                    width: parent.width
-                    text: "Työn tyyppi: " + roadWorkPopup.roadWork.workDesc
-                    wrapMode: Text.Wrap
-                }
-                Label {
-                    width: parent.width
-                    text: "Alue: " + roadWorkPopup.roadWork.alertCLocation
-                    wrapMode: Text.Wrap
-                }
-
-                Label {
-                    width: parent.width
-                    visible: !!roadWorkPopup.roadWork.directionDesc
-                    text: "Suunta: " + roadWorkPopup.roadWork.directionDesc
-                    wrapMode: Text.Wrap
-                }
-                Label {
-                    width: parent.width
-                    text: "Alkaa: " + roadWorkPopup.roadWork.startTime
-                          + "\nPäättyy: " + roadWorkPopup.roadWork.endTime
-                    wrapMode: Text.Wrap
-                }
-                Label {
-                    width: parent.width
-                    visible: !!roadWorkPopup.roadWork.weekday
-                    text: "Päivät: " + (roadWorkPopup.roadWork.weekday ? roadWorkPopup.roadWork.weekday.join(", ") : "")
-                    wrapMode: Text.Wrap
-                }
-                Label {
-                    width: parent.width
-                    text: "Data päivitetty: " + roadWorkPopup.roadWork.updateTime
-                    wrapMode: Text.Wrap
-                }
-                Button {
-                    text: "Sulje"
-                    onClicked: roadWorkPopup.close()
-                }
-            }
-        }
-    }
-}
 

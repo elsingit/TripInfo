@@ -55,6 +55,7 @@ public:
     Q_INVOKABLE void showWeatherWarnings(bool show);
     bool visible() const;
     QVariantList warningList() const;
+    Q_INVOKABLE int getWarningAmount();
 
 signals:
     void visibleChanged();

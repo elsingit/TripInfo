@@ -108,3 +108,7 @@ QVariantList weatherwarnings::warningList() const
         list << w.toVariantMap();
     return list;
 }
+
+int weatherwarnings::getWarningAmount() {
+    return warnings.size();
+}
