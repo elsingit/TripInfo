@@ -31,6 +31,9 @@ Window {
         // Route selection
         property bool selectingRoute: false
         property bool startFound: false
+        property bool routeFound: false
+        property int warningCount: 0
+        property int roadWorkCount: 0
 
         property var routeStart:
             QtPositioning.coordinate(0, 0)
@@ -195,6 +198,14 @@ Window {
                 if (status === RouteModel.Error) {
                     console.log("Route calculation failed")
                 }
+
+                if (status === RouteModel.Ready) {
+                    map.roadWorkCount = roadWorks.countRoadWorksOnRoute(get(0).path);
+                    map.warningCount = weatherWarnings.getWarningAmount();
+                    map.routeFound = true;
+                    console.log("Roadworks on route:",
+                    map.roadWorkCount)
+                }
             }
         }
 
@@ -231,6 +242,43 @@ Window {
             routeModel.update()
 
             map.center = routeDestination
+        }
+
+        Rectangle {
+            id: routeState
+
+            anchors {
+                horizontalCenter: parent.horizontalCenter
+                bottom: parent.bottom
+                bottomMargin: 15
+            }
+
+            width: routeStateContent.implicitWidth + 30
+            height: routeStateContent.implicitHeight + 20
+            visible: map.routeFound
+
+            Column {
+                id: routeStateContent
+
+                anchors.centerIn: parent
+                spacing: 5
+
+                Text {
+                    text: {
+                        if (map.warningCount === 0 && map.roadWorkCount === 0)
+                            return "Ajomukavuus on hyvä :)"
+                        else if (map.warningCount < 2 && map.roadWorkCount < 2)
+                            return "Ajomukavuus on ok."
+                        return "Ajomukavuus on huono :("
+                    }
+                }
+
+                Text {
+                    text: "Reitillä on " + map.roadWorkCount
+                          + " kpl tietöitä.\nReitillä on "
+                          + map.warningCount + " kpl säävaroituksia."
+                }
+            }
         }
 
         // Data update timer
@@ -289,6 +337,7 @@ Window {
                 map.startFound = false
                 instructionText.text = "Klikkaa aloituspiste kartalta"
                 map.selectingRoute = true
+                map.routeFound = false
             }
         }
 
@@ -364,80 +413,81 @@ Window {
                 }
             }
         }
+    }
 
     Column {
-        id: warningBanner
-        visible: weatherWarnings.visible
-        spacing: 6
-        width: Math.min(150, parent.width - layerPanel.width - 40)
+            id: warningBanner
+            visible: weatherWarnings.visible
+            spacing: 6
+            width: Math.min(150, parent.width - layerPanel.width - 40)
 
-        anchors {
-            top: parent.top
-            left: parent.left
-            margins: 10
-        }
-
-        function severityColor(s) {
-            switch (s) {
-            case "Extreme":  return "#BA2622"
-            case "Severe":   return "#FB8C00"
-            case "Moderate": return "#EDCC5F"
-            default:         return "#CCFFFFFF"
+            anchors {
+                top: parent.top
+                left: parent.left
+                margins: 10
             }
-        }
 
-        Rectangle {
-            visible: warningRepeater.count === 0
-            width: Math.min(emptyLabel.implicitWidth + 24, warningBanner.parent.width - layerPanel.width - 40)
-            height: 40
-            radius: 8
-            color: "#424242"
-            border.color: "gray"
-
-            Label {
-                id: emptyLabel
-                anchors.fill: parent
-                anchors.margins: 8
-                verticalAlignment: Text.AlignVCenter
-                elide: Text.ElideRight
-                font.bold: true
-                color: "white"
-                text: "Ei voimassa olevia säävaroituksia"
+            function severityColor(s) {
+                switch (s) {
+                case "Extreme":  return "#BA2622"
+                case "Severe":   return "#FB8C00"
+                case "Moderate": return "#EDCC5F"
+                default:         return "#CCFFFFFF"
+                }
             }
-        }
 
-        Repeater {
-            id: warningRepeater
-            model: weatherWarnings.warningList
-
-            delegate: Rectangle {
-                required property var modelData
-
-                width: warningBanner.width
+            Rectangle {
+                visible: warningRepeater.count === 0
+                width: Math.min(emptyLabel.implicitWidth + 24, warningBanner.parent.width - layerPanel.width - 40)
                 height: 40
                 radius: 8
-                color: warningBanner.severityColor(modelData.severity)
+                color: "#424242"
                 border.color: "gray"
 
                 Label {
+                    id: emptyLabel
                     anchors.fill: parent
                     anchors.margins: 8
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
                     font.bold: true
-                    color: "black"
-                    text: modelData.event || modelData.headline
+                    color: "white"
+                    text: "Ei voimassa olevia säävaroituksia"
                 }
+            }
 
-                TapHandler {
-                    onTapped: {
-                        detailPopup.warning = modelData
-                        detailPopup.open()
+            Repeater {
+                id: warningRepeater
+                model: weatherWarnings.warningList
+
+                delegate: Rectangle {
+                    required property var modelData
+
+                    width: warningBanner.width
+                    height: 40
+                    radius: 8
+                    color: warningBanner.severityColor(modelData.severity)
+                    border.color: "gray"
+
+                    Label {
+                        anchors.fill: parent
+                        anchors.margins: 8
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                        font.bold: true
+                        color: "black"
+                        text: modelData.event || modelData.headline
+                    }
+
+                    TapHandler {
+                        onTapped: {
+                            detailPopup.warning = modelData
+                            detailPopup.open()
+                        }
                     }
                 }
             }
         }
-    }
 
     Popup {
         id: detailPopup
@@ -496,7 +546,6 @@ Window {
                 Button {
                     text: "Sulje"
                     onClicked: detailPopup.close()
-                }
                 }
             }
         }
@@ -584,4 +633,3 @@ Window {
         }
     }
 }
-

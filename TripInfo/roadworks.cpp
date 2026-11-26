@@ -53,9 +53,11 @@ bool RoadWorks::createRoadWorkMap()
     }
 
     m_roadWorkList.clear();
+    m_works.clear();
 
     for (const auto& work : roadWorks) {
         m_roadWorkList.append(work.toVariantMap());
+        m_works.append(work);
     }
 
     emit roadWorksChanged();
@@ -72,4 +74,16 @@ void RoadWorks::updateRoadWorks()
     if (works) {
         qDebug() << "Updated(:";
     }
+}
+
+int RoadWorks::countRoadWorksOnRoute(const QVariantList &routePath)
+{
+    QList<QGeoCoordinate> route;
+    for (const QVariant &v : routePath)
+        route << v.value<QGeoCoordinate>();
+
+    return std::count_if(m_works.cbegin(), m_works.cend(),
+                         [&route](const roadWorksAPI::roadWork &item) {
+                             return routecheck::routeHits(route, item.coordinates, item.isPolygon);
+                         });
 }
