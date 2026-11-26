@@ -21,6 +21,8 @@ qt_add_library(tripinfo_core STATIC
     roadWorkAPI.h roadWorkAPI.cpp
     weatherwarnings.h weatherwarnings.cpp
     weatherapi.h weatherapi.cpp
+    routecheck.h
+    routecheck.cpp
 )
 target_include_directories(tripinfo_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(tripinfo_core PUBLIC Qt6::Core Qt6::Network Qt6::Positioning)
@@ -30,6 +32,7 @@ qt_add_executable(appTripInfo main.cpp)
 qt_add_qml_module(appTripInfo
     URI TripInfo
     QML_FILES Main.qml
+    SOURCES
 )
 
 set_target_properties(appTripInfo PROPERTIES
@@ -40,12 +43,13 @@ set_target_properties(appTripInfo PROPERTIES
 )
 
 find_package(Qt6 REQUIRED COMPONENTS
+Gui
 Quick
 Location
 Positioning
 )
 
-target_link_libraries(appTripInfo PRIVATE tripinfo_core Qt6::Quick Qt6::Location Qt6::Network)
+target_link_libraries(appTripInfo PRIVATE tripinfo_core Qt6::Quick Qt6::Location Qt6::Network Qt6::Gui)
 
 install(TARGETS appTripInfo
     BUNDLE DESTINATION .

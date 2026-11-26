@@ -7,7 +7,7 @@
 #include <QJsonArray>
 #include <QEventLoop>
 #include <QGeoCoordinate>
-
+#include "routecheck.h"
 // Fetch data from API
 class roadWorksAPI : public QObject
 {
@@ -36,6 +36,7 @@ public:
         QVector<QString> endTime;
         QVector<QString> workDesc;
         QString updateTime;
+        bool isPolygon = false;
 
         // Converts the struct into a QVariantMap for QML
         QVariantMap toVariantMap() const {

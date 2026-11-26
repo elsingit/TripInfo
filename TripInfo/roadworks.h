@@ -1,5 +1,7 @@
 #include <QObject>
 #include <QDebug>
+#include <QList>
+#include "roadWorkAPI.h"
 
 class RoadWorks : public QObject
 {
@@ -14,6 +16,7 @@ public:
     Q_INVOKABLE void showRoadWorks(bool show);
     Q_INVOKABLE bool createRoadWorkMap();
     Q_INVOKABLE void updateRoadWorks();
+    Q_INVOKABLE int countRoadWorksOnRoute(const QVariantList &routePath) const;
 
     bool visible() const;
 
@@ -30,4 +33,5 @@ private:
     bool roadWorksVisible = true;
 
     QVariantList m_roadWorkList;
+    QList<roadWorksAPI::roadWork> m_works;
 };

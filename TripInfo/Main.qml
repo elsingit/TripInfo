@@ -195,6 +195,12 @@ Window {
                 if (status === RouteModel.Error) {
                     console.log("Route calculation failed")
                 }
+
+                if (status === RouteModel.Ready && count > 0) {
+                    console.log("Roadworks on route:",
+                    roadWorks.countRoadWorksOnRoute(get(0).path))
+                }
+                roadWorksOnRoute = roadWorks.countRoadWorksOnRoute(get(0).path);
             }
         }
 
@@ -231,6 +237,26 @@ Window {
             routeModel.update()
 
             map.center = routeDestination
+        }
+
+        Rectangle {
+            id: routeState
+
+            anchors {
+                horizontalCenter: parent.horizontalCenter
+                bottom: parent.bottom
+                bottomMargin: 15
+            }
+
+            width: routeStateText.implicitWidth + 30
+            height: 40
+            visible: map.routeModel.Ready
+
+            Text {
+                id: routeStateText
+                anchors.centerIn: parent
+                text: "Testing"
+            }
         }
 
         // Data update timer
