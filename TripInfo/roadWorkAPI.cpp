@@ -72,24 +72,20 @@ QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
         // Multilines and points are stored differently in the API
         if (geometryType == "MultiLineString") {
             QJsonArray coords = geometry["coordinates"].toArray();
-            for (const auto& line : coords)
-            {
-                QJsonArray lineArray = line.toArray();
-
-                for (const auto& point : lineArray)
-                {
-                    QJsonArray pointArray = point.toArray();
-
-                    double lon = pointArray[0].toDouble();
-                    double lat = pointArray[1].toDouble();
-
-                    item.coordinates.append(
-                        QGeoCoordinate(lat, lon));
+            for (const auto& line : coords) {
+                QVector<QGeoCoordinate> segment;
+                for (const auto& point : line.toArray()) {
+                    QJsonArray p = point.toArray();
+                    segment.append(QGeoCoordinate(p[1].toDouble(), p[0].toDouble()));
                 }
+                item.lines.append(segment);
+                item.coordinates += segment;   // flat copy so routecheck still works
             }
         } else if (geometryType == "Point") {
             QJsonArray point = geometry["coordinates"].toArray();
-            item.coordinates.append(QGeoCoordinate(point[1].toDouble(), point[0].toDouble()));
+            QGeoCoordinate c(point[1].toDouble(), point[0].toDouble());
+            item.coordinates.append(c);
+            item.lines.append({c});
         }
 
         // Get roadwork id
@@ -103,7 +99,7 @@ QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
         item.desc = location["description"].toString();
 
         // Get direction description if exists
-        item.directionDesc = location["directionDescription"].toString();
+        item.directionDesc = roadAddressLocation["directionDescription"].toString();
 
         // Get location details feature name
         QJsonArray locationFeatures = announcement["features"].toArray();
