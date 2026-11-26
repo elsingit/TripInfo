@@ -24,7 +24,7 @@ QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
     QJsonArray features = root["features"].toArray();
 
     // Going through all the roadworks
-    for (auto feature : features) {
+    for (auto feature : std::as_const(features)) {
         roadWork item;
 
         // Filter by municipality being Tampere
@@ -72,7 +72,7 @@ QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
         // Multilines and points are stored differently in the API
         if (geometryType == "MultiLineString") {
             QJsonArray coords = geometry["coordinates"].toArray();
-            for (const auto& line : coords) {
+            for (const auto& line : std::as_const(coords)) {
                 QVector<QGeoCoordinate> segment;
                 for (const auto& point : line.toArray()) {
                     QJsonArray p = point.toArray();
@@ -103,8 +103,8 @@ QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
 
         // Get location details feature name
         QJsonArray locationFeatures = announcement["features"].toArray();
-        for (auto feature : locationFeatures) {
-            item.names.append(feature.toObject()["name"].toString());
+        for (auto feature : std::as_const(locationFeatures)) {
+            item.names.append(feature.toObject().value("name").toString());
         }
 
         // Also taking only the first roadWorkPhase
@@ -153,10 +153,10 @@ QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
 
         QSet<QString> presentDays;
 
-        for (const auto& time : workingHours)
+        for (const auto& time : std::as_const(workingHours))
         {
             presentDays.insert(
-                time.toObject()["weekday"].toString());
+                time.toObject().value("weekday").toString());
         }
 
         for (const auto& day : dayOrder)
@@ -170,7 +170,7 @@ QVector<roadWorksAPI::roadWork> roadWorksAPI::parseRoadWorks(QByteArray &data)
 
         // Get work description
         QJsonArray workTypes = roadWorkPhase["workTypes"].toArray();
-        for (auto workType : workTypes) {
+        for (auto workType : std::as_const(workTypes)) {
             QJsonObject workTypeObject = workType.toObject();
 
             QString desc = workTypeObject["description"].toString();

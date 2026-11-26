@@ -7,7 +7,6 @@
 #include <QJsonArray>
 #include <QEventLoop>
 #include <QGeoCoordinate>
-#include "routecheck.h"
 // Fetch data from API
 class roadWorksAPI : public QObject
 {

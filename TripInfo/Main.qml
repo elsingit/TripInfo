@@ -17,6 +17,10 @@ Window {
     Plugin {
         id: mapPlugin
         name: "osm"
+
+        PluginParameter { name: "osm.useragent"; value: "TripInfo/1.0" }
+        PluginParameter { name: "osm.mapping.providersrepository.disabled"; value: true }
+        PluginParameter { name: "osm.mapping.custom.host"; value: "https://tile.openstreetmap.org/" }
     }
 
     Map {
@@ -24,6 +28,7 @@ Window {
 
         anchors.fill: parent
         plugin: mapPlugin
+        activeMapType: supportedMapTypes[supportedMapTypes.length - 1]
 
         center: QtPositioning.coordinate(61.50, 23.76)
         zoomLevel: 14

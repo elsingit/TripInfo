@@ -1,5 +1,6 @@
 #include "roadworks.h"
 #include "roadWorkAPI.h"
+#include "routecheck.h"
 
 RoadWorks::RoadWorks(QObject *parent)
     : QObject(parent)
@@ -55,7 +56,7 @@ bool RoadWorks::createRoadWorkMap()
     m_roadWorkList.clear();
     m_works.clear();
 
-    for (const auto& work : roadWorks) {
+    for (const auto& work : std::as_const(roadWorks)) {
         m_roadWorkList.append(work.toVariantMap());
         m_works.append(work);
     }
