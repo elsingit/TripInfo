@@ -22,7 +22,7 @@ These functional requirements cover the main idea of the application: one map wh
 |-------------|-------------|
 | NFR1 | If one or both APIs are not working, the program is still able to run and show some error message. |
 | NFR2 | A new API should be able to be added without affecting the previous ones. |
-| NFR3 | The application runs on desktop and Android. |
+| NFR3 | The application runs on desktop. |
 | NFR4 | The map stays responsive while panning and zooming. |
 
 Nonfunctional requirements consider the reliability, scalability and usability of our application. These are the most important non-functional requirements we decided to prioritize.
