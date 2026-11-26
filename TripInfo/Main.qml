@@ -87,6 +87,55 @@ Window {
             onActivated: map.zoomLevel = Math.round(map.zoomLevel - 1)
         }
 
+        // Location of roadworks
+        MapItemView {
+            id: roadWorkRoute
+            model: roadWorks ? roadWorks.roadWorkList : []
+
+            delegate: MapPolyline {
+                    path: modelData.coordinates
+
+                    line.width: 5
+                    line.color: "orange"
+
+                    visible: roadWorkSwitch.checked
+            }
+        }
+
+        // Clickable icon for each roadwork
+        MapItemView {
+            id: roadWorkIcon
+            model: roadWorks ? roadWorks.roadWorkList : []
+
+            delegate: MapQuickItem {
+                coordinate: modelData.coordinates[0]
+
+                anchorPoint.x: 12
+                anchorPoint.y: 12
+
+                sourceItem: Rectangle {
+                    width: 24
+                    height: 24
+
+                    radius: 12
+                    color: "#FB8C00"
+                    border.color: "black"
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "🚧"
+                    }
+                }
+
+                TapHandler {
+                    onTapped: {
+                        roadWorkPopup.roadWork = modelData
+                        roadWorkPopup.open()
+                    }
+                }
+            }
+        }
+
         // Route finding
         TapHandler {
             enabled: map.selectingRoute
@@ -448,6 +497,88 @@ Window {
                     text: "Sulje"
                     onClicked: detailPopup.close()
                 }
+                }
+            }
+        }
+    }
+
+    // Popup for more information about roadworks
+    Popup {
+        id: roadWorkPopup
+        property var roadWork: ({})
+
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(460, parent.width - 40)
+        height: Math.min(contentColumn.implicitHeight + 30, parent.height - 40)
+        modal: true
+        focus: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+        ScrollView {
+            anchors.fill: parent
+            contentWidth: availableWidth
+
+            Column {
+                id: contentColumn
+                width: roadWorkPopup.width - 40
+                spacing: 8
+
+                Label {
+                    width: parent.width
+                    text: roadWorkPopup.roadWork.title || ""
+                    font.bold: true
+                    font.pixelSize: 18
+                    wrapMode: Text.Wrap
+                }
+                Label {
+                    width: parent.width
+                    text: "Kuvaus: " + roadWorkPopup.roadWork.desc
+                    wrapMode: Text.Wrap
+                }
+                Label {
+                    width: parent.width
+                    visible: roadWorkPopup.roadWork.names !== undefined && roadWorkPopup.roadWork.names.length > 0
+                    text: "Tiedot: " + (roadWorkPopup.roadWork.names ? roadWorkPopup.roadWork.names.join(", ") : "")
+                    wrapMode: Text.Wrap
+                }
+                Label {
+                    width: parent.width
+                    text: "Työn tyyppi: " + roadWorkPopup.roadWork.workDesc
+                    wrapMode: Text.Wrap
+                }
+                Label {
+                    width: parent.width
+                    text: "Alue: " + roadWorkPopup.roadWork.alertCLocation
+                    wrapMode: Text.Wrap
+                }
+
+                Label {
+                    width: parent.width
+                    visible: !!roadWorkPopup.roadWork.directionDesc
+                    text: "Suunta: " + roadWorkPopup.roadWork.directionDesc
+                    wrapMode: Text.Wrap
+                }
+                Label {
+                    width: parent.width
+                    text: "Alkaa: " + roadWorkPopup.roadWork.startTime
+                          + "\nPäättyy: " + roadWorkPopup.roadWork.endTime
+                    wrapMode: Text.Wrap
+                }
+                Label {
+                    width: parent.width
+                    visible: !!roadWorkPopup.roadWork.weekday
+                    text: "Päivät: " + (roadWorkPopup.roadWork.weekday ? roadWorkPopup.roadWork.weekday.join(", ") : "")
+                    wrapMode: Text.Wrap
+                }
+                Label {
+                    width: parent.width
+                    text: "Data päivitetty: " + roadWorkPopup.roadWork.updateTime
+                    wrapMode: Text.Wrap
+                }
+                Button {
+                    text: "Sulje"
+                    onClicked: roadWorkPopup.close()
                 }
             }
         }

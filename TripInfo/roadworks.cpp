@@ -37,43 +37,31 @@ bool RoadWorks::createRoadWorkMap()
     roadWorksAPI api;
 
     auto rawData = api.GetRoadWorks();
+
+    // Debug print if an error comes up
+    if (rawData.isEmpty()) {
+        qDebug() << "Roadworks fetch failed";
+        return false;
+    }
+
     auto roadWorks = api.parseRoadWorks(rawData);
 
-    auto testi = roadWorks[0];
-    qDebug() << "First:"
-             << testi.coordinates.first();
-    qDebug() << "Last:"
-             << testi.coordinates.last();
-    qDebug() << testi.id;
-    qDebug() << testi.title;
-    qDebug() << testi.desc;
-    if (testi.directionDesc != "") {
-        qDebug() << testi.directionDesc;
-    }
-    qDebug() << testi.alertCLocation;
-    if (testi.alertCLocationSecond != "") {
-        qDebug() << testi.alertCLocationSecond;
-    }
-    if (!testi.names.isEmpty()) {
-        for (auto name : testi.names) {
-            qDebug() << name;
-        }
-    }
-    if (!testi.weekday.isEmpty()) {
-        for (auto day : testi.weekday) {
-            qDebug() << day;
-        }
-    }
-    for (auto start : testi.startTime) {
-        qDebug() << start;
-    }
-    for (auto end : testi.endTime) {
-        qDebug() << end;
-    }
-    for (QString desc : testi.workDesc) {
-        qDebug() << desc;
+    // Debug print if an error comes up
+    if (roadWorks.isEmpty()) {
+        qDebug() << "Roadworks parsing failed";
+        return false;
     }
 
+    m_roadWorkList.clear();
+
+    for (const auto& work : roadWorks) {
+        m_roadWorkList.append(work.toVariantMap());
+    }
+
+    emit roadWorksChanged();
+
+    // Debug print if everything went ok
+    qDebug() << "Fetched OK, relevant roadworks: " << roadWorks.length();
 
     return true;
 }
