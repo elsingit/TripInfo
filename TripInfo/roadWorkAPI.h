@@ -21,7 +21,8 @@ public:
     // Struct for storing roadwork information
     struct roadWork {
         QString id;
-        QVector<QGeoCoordinate> coordinates;
+        QVector<QVector<QGeoCoordinate>> lines;      // one entry per line
+        QVector<QGeoCoordinate> coordinates;         // keep flat copy for routeHits / points
         QString title;
         QString desc;
         // Direction description, if exists
@@ -45,6 +46,15 @@ public:
             for (const auto& coord : coordinates)
             {
                 coords.append(QVariant::fromValue(coord));
+            }
+
+            QVariantList lineList;
+
+            for (const auto& line : lines) {
+                QVariantList l;
+                for (const auto& c : line)
+                    l.append(QVariant::fromValue(c));
+                lineList.append(QVariant::fromValue(l));
             }
 
             QVariantList nameList;
@@ -84,7 +94,7 @@ public:
             }
 
             return {
-                {"id", id}, {"coordinates", coords}, {"title", title},
+                {"id", id}, {"coordinates", coords}, {"lines", lineList}, {"title", title},
                 {"desc", desc}, {"directionDesc", directionDesc},
                 {"alertCLocation", cLocation},
                 {"names", nameList},{"weekday", days}, {"startTime", start},

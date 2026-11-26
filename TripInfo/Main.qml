@@ -95,13 +95,22 @@ Window {
             id: roadWorkRoute
             model: roadWorks ? roadWorks.roadWorkList : []
 
-            delegate: MapPolyline {
-                    path: modelData.coordinates
+            delegate: MapItemGroup {
+                id: workGroup
+                property var work: modelData
 
-                    line.width: 5
-                    line.color: "orange"
+                MapItemView {
+                    model: workGroup.work.lines
 
-                    visible: roadWorkSwitch.checked
+                    delegate: MapPolyline {
+                        path: modelData          // one line = a list of coordinates
+
+                        line.width: 5
+                        line.color: "orange"
+
+                        visible: roadWorkSwitch.checked
+                    }
+                }
             }
         }
 
