@@ -116,6 +116,8 @@ Window {
                 anchorPoint.x: 12
                 anchorPoint.y: 12
 
+                visible: roadWorkSwitch.checked
+
                 sourceItem: Rectangle {
                     width: 24
                     height: 24
