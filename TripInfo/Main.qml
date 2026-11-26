@@ -366,11 +366,11 @@ Window {
         Rectangle {
             id: layerPanel
 
-            width: 160
+            width: 200
             height: 140
 
             radius: 8
-            color: "#CCFFFFFF"
+            color: "#757575"
             border.color: "gray"
 
             anchors {
@@ -441,7 +441,7 @@ Window {
                 width: Math.min(emptyLabel.implicitWidth + 24, warningBanner.parent.width - layerPanel.width - 40)
                 height: 40
                 radius: 8
-                color: "#424242"
+                color: "#575656"
                 border.color: "gray"
 
                 Label {
@@ -450,7 +450,6 @@ Window {
                     anchors.margins: 8
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
-                    font.bold: true
                     color: "white"
                     text: "Ei voimassa olevia säävaroituksia"
                 }
