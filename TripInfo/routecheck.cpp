@@ -65,7 +65,7 @@ bool routeHits(const QList<QGeoCoordinate> &route,
 
     if (isPolygon) {
         // Covers a route lying entirely inside the area
-        for (const QPointF &p : r)
+        for (const QPointF &p : std::as_const(r))
             if (pointInPolygon(p, w))
                 return true;
         if (w.first() != w.last())
