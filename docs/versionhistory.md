@@ -20,8 +20,8 @@ This version history covers the design document. The document was first worked o
 | Salla Valio | 2.0 | 6.11.2026 | Finishing design document for mid-submission |
 |All | 2.1 |19.11.2026 | Working on Final Design document |
 |Salla and Meri Välimäki| 2.2 |23.11.2026 | Worked on 1 & 7, and fixed titles|
+|All| 2.3 |26.11.2026 | Finalising document|
 
-The self-evaluation describes further how the project workload was distributed.
 
 
 The table below shows how the responsibilities were divided on the implementation plan. Commit history shows actual changes, but these were the main responsibility areas for each team member.
