@@ -38,3 +38,22 @@ The table below shows how the responsibilities were divided on the implementatio
 | Elsi Häkkinen | WeatherWarnings |
 | Elsi Häkkinen | WeatherWarningAPI |
 | Meri Välimäki | Tests |
+
+
+The project work, including tasks outside of coding, was also split into 8 work packages shown in table 3 to make it easier to manage project workload and responsibilities.
+
+**Table 3: Who does what**
+
+| WP  | Description                                | Responsible            |
+|-----|--------------------------------------------|------------------------|
+| WP1 | Architecture, UML, documentation           | All                       |
+| WP2 | Digitraffic client and parser              | Anni                   |
+| WP3 | FMI client and parser                      | Elsi                   |
+| WP4 | Map and UI skeleton                        | Salla and Meri         |
+| WP5 | Feature toggles and map labels             | Anni, Elsi and Salla   |
+| WP6 | Unit tests (Qt Test)                       | Meri                   |
+| WP7 | Integration final report                   | All                    |
+| WP8 | Bug fixing                                 | All                    |
+| WP9 | Combining data from two APIs               | Salla and Meri         |
+
+Each work package has a clear scope and defined deliverables before it can be considered done. This allows for tasks to be scheduled and worked simultaneously by different group members. The split allows the team to split workload more evenly and keep track of dependencies, spot risks early and track overall project progress against planned project timeline.
