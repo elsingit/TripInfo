@@ -19,9 +19,6 @@ C++, Qt(Qt Location, QT Positioning, QT Test), CMake, GitLab
 - FMI weather warnings (CAP feed): https://alerts.fmi.fi/cap/feed/atom_en-GB.xml
   Contains warnings in effect for the next 0-5 days. Data is © Finnish Meteorological Institute, licensed under Creative Commons BY 4.0.
 
-Weather warnings:
-https://alerts.fmi.fi/cap/feed/atom_en-GB.xml 
-
 ## Documentation
 The design document (UML diagrams, architecture, work packages) is in docs/.
 
