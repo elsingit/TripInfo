@@ -6,7 +6,7 @@
 
 //holds feed URL, request timeout
 namespace {
-    const QUrl feedUrl("https://alerts.fmi.fi/cap/feed/atom_fi-FI.xml");
+const QUrl feedUrl("https://alerts.fmi.fi/cap/feed/atom_fi-FI.xml");
     //how long to wait for a HTTP request
     constexpr int timeoutMs = 15 * 1000;
 

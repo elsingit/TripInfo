@@ -5,12 +5,10 @@
 #include <QDateTime>
 #include <QHash>
 #include <QStringList>
-#include <QTimer>
 #include <QVariantList>
 #include <QVariantMap>
 
 //forward declarations for a pointer
-//surely there is an easier way to do this??
 class WeatherAPI;
 struct WeatherResult;
 
@@ -67,9 +65,9 @@ private:
     void setError(const QString &e);
 
     WeatherAPI *w_api = nullptr;
-    QTimer timer;
     QHash<QString, weatherwarning> warnings;
 
+    QList<weatherwarning> relevantWarnings() const;
     QDateTime lastUpdated;
     QString error;
 

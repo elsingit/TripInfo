@@ -8,11 +8,10 @@ int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
 
-    QQmlApplicationEngine engine;
-
     RoadWorks roadWorks;
-    roadWorks.showRoadWorks(true);
     weatherwarnings weatherWarnings;
+
+    QQmlApplicationEngine engine;
 
     engine.rootContext()->setContextProperty(
         "roadWorks",
@@ -20,6 +19,8 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(
         "weatherWarnings",
         &weatherWarnings);
+
+    roadWorks.showRoadWorks(true);
 
     engine.loadFromModule("TripInfo", "Main");
 
