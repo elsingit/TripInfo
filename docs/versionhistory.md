@@ -32,12 +32,13 @@ The table below shows how the responsibilities were divided on the implementatio
 |---|---|
 | Salla Valio and Meri Välimäki | CMakeLists |
 | Salla Valio and Meri Välimäki | main.cpp |
-| Salla Valio and Meri Välimäki | Main.qml |
+| All | Main.qml |
 | Anni Laurila | RoadWorks |
 | Anni Laurila | RoadWorkAPI |
 | Elsi Häkkinen | WeatherWarnings |
 | Elsi Häkkinen | WeatherWarningAPI |
 | Meri Välimäki | Tests |
+| Salla Valio | RouteCheck |
 
 
 The project work, including tasks outside of coding, was also split into 8 work packages shown in table 3 to make it easier to manage project workload and responsibilities.
