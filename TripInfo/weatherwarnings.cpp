@@ -6,7 +6,6 @@
 #include <algorithm>
 
 namespace {
-    constexpr int pollIntervalMs = 15 * 60 * 1000;
     constexpr int lookAheadHours = 12;
 }
 
@@ -19,10 +18,6 @@ weatherwarnings::weatherwarnings(QObject *parent)
             this, &weatherwarnings::applyResult);
     connect(w_api, &WeatherAPI::fetchFailure,
             this, &weatherwarnings::setError);
-
-    timer.setInterval(pollIntervalMs);
-    connect(&timer, &QTimer::timeout, this, &weatherwarnings::refresh);
-    timer.start();
 
     refresh();
 }
@@ -84,7 +79,8 @@ void weatherwarnings::setError(const QString &e)
 
 //only warnings that are current or will apply within 12 hours
 //are added to the list
-QVariantList weatherwarnings::warningList() const
+//following three functions changed to apply this change
+QList<weatherwarning> weatherwarnings::relevantWarnings() const
 {
     const QDateTime now = QDateTime::currentDateTime();
     const QDateTime horizon = now.addSecs(lookAheadHours * 60 * 60);
@@ -102,13 +98,18 @@ QVariantList weatherwarnings::warningList() const
               [](const weatherwarning &a, const weatherwarning &b) {
                   return a.onset < b.onset;
               });
+    return relevant;
+}
 
+QVariantList weatherwarnings::warningList() const
+{
     QVariantList list;
-    for (const weatherwarning &w : std::as_const(relevant))
+    for (const weatherwarning &w : relevantWarnings())
         list << w.toVariantMap();
     return list;
 }
 
-int weatherwarnings::getWarningAmount() {
-    return warnings.size();
+int weatherwarnings::getWarningAmount()
+{
+    return relevantWarnings().size();
 }
