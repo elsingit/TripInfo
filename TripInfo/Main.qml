@@ -268,6 +268,9 @@ Window {
                 bottom: parent.bottom
                 bottomMargin: 15
             }
+            color: "#FFEFF4"
+            radius: 8
+            border.color: "gray"
 
             width: routeStateContent.implicitWidth + 30
             height: routeStateContent.implicitHeight + 20
@@ -311,11 +314,17 @@ Window {
         }
 
         // Data update button
-        Button {
+        RoundButton {
             id: dataButton
 
             text: "Päivitä data"
             visible: false
+
+            background: Rectangle {
+                radius: 8
+                color: "#FFEFF4"
+                border.color: "gray"
+            }
 
             anchors {
                 bottom: parent.bottom
@@ -334,10 +343,16 @@ Window {
         }
 
         // Button for starting to find route.
-        Button {
+        RoundButton {
             id: findRouteButton
 
             text: "Etsi reitti"
+
+            background: Rectangle {
+                radius: 8
+                color: "#FFEFF4"
+                border.color: "gray"
+            }
 
             visible: map.selectingRoute
                  ? false
@@ -366,6 +381,9 @@ Window {
                 bottom: parent.bottom
                 bottomMargin: 15
             }
+            color: "#FFEFF4"
+            radius: 8
+            border.color: "gray"
 
             width: instructionText.implicitWidth + 30
             height: 40
@@ -386,7 +404,7 @@ Window {
             height: 140
 
             radius: 8
-            color: "#757575"
+            color: "#FFEFF4"
             border.color: "gray"
 
             anchors {
@@ -457,7 +475,7 @@ Window {
                 width: Math.min(emptyLabel.implicitWidth + 24, warningBanner.parent.width - layerPanel.width - 40)
                 height: 40
                 radius: 8
-                color: "#575656"
+                color: "#FFEFF4"
                 border.color: "gray"
 
                 Label {
@@ -466,7 +484,7 @@ Window {
                     anchors.margins: 8
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
-                    color: "white"
+                    color: "black"
                     text: "Ei voimassa olevia säävaroituksia"
                 }
             }
