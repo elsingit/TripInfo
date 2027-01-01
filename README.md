@@ -29,7 +29,7 @@ C++, Qt(Qt Location, QT Positioning, QT Test), CMake, GitLab
   Contains warnings in effect for the next 0-5 days. Data is © Finnish Meteorological Institute, licensed under Creative Commons BY 4.0.
 
 ## Documentation
-The design document (UML diagrams, architecture, work packages) is in docs/.
+Requirements, quality assurance and testing guide can be found in the docs/ folder.
 
 ## Team
 Anni, Elsi, Meri, Salla
